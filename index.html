@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2027 年度报告生成器</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--g:#D6B875;--iv:#F5F0E6;--bg:#0b1020;--card:#111a30;--line:#22304f;--mute:#9fb0c9;--gr:#3DD68C;--rd:#E4647C}
+  body{background:var(--bg);color:var(--iv);font-family:"Songti SC","STSong","SimSun","Noto Serif SC","Microsoft YaHei",serif;display:flex;flex-direction:column;align-items:center;gap:18px;padding:26px 12px 60px}
+  .sans{font-family:system-ui,"Microsoft YaHei",sans-serif}
+
+  /* ---------- 头部 ---------- */
+  .hero{width:min(720px,96vw);text-align:center;padding:14px 0 2px}
+  .hero .eb{font-family:system-ui,sans-serif;font-size:11.5px;letter-spacing:.34em;color:var(--g);margin-bottom:12px}
+  .hero h1{font-size:34px;letter-spacing:.08em;line-height:1.2}
+  .hero p{margin-top:12px;font-family:system-ui,sans-serif;font-size:13.5px;line-height:1.75;color:var(--mute)}
+  .hero p b{color:var(--g);font-weight:600}
+
+  /* ---------- 表单 ---------- */
+  .card{width:min(720px,96vw);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 18px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+  .field{display:flex;flex-direction:column;gap:7px}
+  .field.wide{grid-column:1 / -1}
+  .field>label{font-family:system-ui,sans-serif;font-size:12.5px;letter-spacing:.06em;color:var(--mute)}
+  .field>label em{font-style:normal;color:#5f7191}
+  input[type=text],input[type=date],input[type=time],select{width:100%;background:#0b1428;border:1px solid #2a3a5c;color:var(--iv);border-radius:8px;padding:10px 12px;font-size:15px;font-family:system-ui,sans-serif;color-scheme:dark}
+  input:focus,select:focus{outline:none;border-color:var(--g)}
+  input:disabled{opacity:.35}
+  .seg{display:flex;gap:8px}
+  .seg label{flex:1;position:relative;cursor:pointer}
+  .seg input{position:absolute;opacity:0;inset:0;cursor:pointer}
+  .seg span{display:block;text-align:center;padding:10px 0;border:1px solid #2a3a5c;border-radius:8px;font-family:system-ui,sans-serif;font-size:14px;color:var(--mute);background:#0b1428;transition:.15s}
+  .seg input:checked+span{border-color:var(--g);color:var(--g);background:rgba(214,184,117,.10)}
+  .chk{display:flex;align-items:center;gap:8px;font-family:system-ui,sans-serif;font-size:13px;color:var(--mute);cursor:pointer;user-select:none}
+  .chk input{width:16px;height:16px;accent-color:#D6B875}
+  .btn{width:100%;margin-top:16px;padding:14px;border:0;border-radius:10px;background:linear-gradient(180deg,#E3C688,#C9A855);color:#141a2a;font-family:system-ui,"Microsoft YaHei",sans-serif;font-size:16px;font-weight:700;letter-spacing:.16em;cursor:pointer}
+  .btn:hover{filter:brightness(1.05)}
+  .btn:active{transform:translateY(1px)}
+  .err{margin-top:10px;font-family:system-ui,sans-serif;font-size:13px;color:var(--rd);min-height:18px}
+  .fine{margin-top:10px;font-family:system-ui,sans-serif;font-size:12px;line-height:1.7;color:#6f81a0}
+
+  /* ---------- 工具条 ---------- */
+  .tbar{width:min(720px,96vw);display:none;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:9;background:rgba(11,16,32,.92);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
+  .tbar.on{display:flex}
+  .tbar .who{font-family:system-ui,sans-serif;font-size:12.5px;color:var(--mute);padding-left:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tbar .who b{color:var(--iv);font-weight:600}
+  .tbar .acts{display:flex;gap:8px;flex:none}
+  .tbar button{background:#0b1428;border:1px solid #2a3a5c;color:var(--iv);border-radius:8px;padding:8px 14px;font-family:system-ui,sans-serif;font-size:13px;cursor:pointer}
+  .tbar button:hover{border-color:var(--g);color:var(--g)}
+  .tbar button.primary{background:#D6B875;border-color:#D6B875;color:#141a2a;font-weight:700}
+
+  /* ---------- 海报（与模板一致） ---------- */
+  #out{width:min(720px,96vw);display:flex;flex-direction:column;gap:22px}
+  .page{width:100%;container-type:inline-size;position:relative;overflow:hidden;background:
+      radial-gradient(ellipse 80% 50% at 78% 6%,rgba(70,105,190,.28),transparent 60%),
+      radial-gradient(ellipse 70% 45% at 10% 96%,rgba(40,70,140,.22),transparent 60%),
+      #080F23;border:1px solid rgba(214,184,117,.35);border-radius:2.2cqw;padding:5cqw 4.6cqw 9cqw;min-height:125cqw;color:#F5F0E6}
+  .page::before{content:"";position:absolute;inset:2.4cqw;border:1px solid rgba(214,184,117,.22);border-radius:1.4cqw;pointer-events:none}
+  .hd{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1}
+  .kicker{font-size:2.5cqw;letter-spacing:.42em;color:#D6B875;margin-bottom:1.4cqw}
+  h1{font-size:6.6cqw;font-weight:700;letter-spacing:.06em;line-height:1.12}
+  .p4 h1{font-size:5.6cqw;max-width:74cqw}
+  .no{text-align:right;font-size:5.6cqw;color:#D6B875;font-weight:700;line-height:1}
+  .no small{display:block;font-size:2.4cqw;color:rgba(214,184,117,.7);margin-top:1cqw;letter-spacing:.2em}
+  .divider{display:flex;align-items:center;gap:1.4cqw;margin:2.4cqw 0 2.4cqw;color:#D6B875}
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(214,184,117,.75))}
+  .divider::after{background:linear-gradient(90deg,rgba(214,184,117,.75),transparent)}
+  .divider i{width:1.5cqw;height:1.5cqw;background:#D6B875;transform:rotate(45deg);display:block}
+  .sec{font-size:3.1cqw;color:#D6B875;letter-spacing:.24em;font-weight:700;margin:2.6cqw 0 1.6cqw}
+  .row{display:flex;gap:3cqw;position:relative;z-index:1}
+  .score{font-size:15cqw;line-height:.95;font-weight:700;letter-spacing:-.02em}
+  .score small{font-size:3.4cqw;color:rgba(245,240,230,.55);font-weight:400;letter-spacing:.1em}
+  .pill{display:inline-block;border:1px solid rgba(214,184,117,.8);color:#D6B875;border-radius:999px;padding:.7cqw 2.6cqw;font-size:2.7cqw;letter-spacing:.2em;margin:1.4cqw 0 2.2cqw}
+  .lead{font-size:3.05cqw;line-height:1.95;color:rgba(245,240,230,.88)}
+  .lead b{color:#D6B875}
+  .glyph{text-align:center;padding-top:1cqw}
+  .glyph .ch{font-size:22cqw;line-height:1;color:#D6B875;font-weight:700}
+  .glyph .cap{font-size:2.5cqw;color:rgba(214,184,117,.85);letter-spacing:.28em;margin-top:1.4cqw}
+  .radarwrap{display:flex;gap:3cqw;align-items:center}
+  .radarwrap svg{width:42cqw;flex:none}
+  .rlist{flex:1;font-size:2.9cqw}
+  .rlist div{display:flex;justify-content:space-between;align-items:baseline;padding:1.05cqw 0;border-bottom:1px dashed rgba(214,184,117,.22)}
+  .rlist span:first-child{color:rgba(245,240,230,.8);letter-spacing:.2em}
+  .rlist span:last-child{color:#D6B875;font-size:3.6cqw;font-weight:700}
+  .chips{display:flex;flex-wrap:wrap;gap:1.4cqw}
+  .chip{border:1px solid rgba(214,184,117,.55);border-radius:999px;padding:.9cqw 2.6cqw;font-size:2.8cqw;letter-spacing:.18em;background:rgba(214,184,117,.06)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:2cqw}
+  .box{border:1px solid rgba(214,184,117,.28);border-radius:1.6cqw;padding:1.8cqw 2cqw;font-size:2.6cqw;line-height:1.8;background:rgba(255,255,255,.025)}
+  .box .t{font-size:2.3cqw;letter-spacing:.22em;margin-bottom:.8cqw}
+  .t.g{color:#3DD68C}.t.r{color:#E4647C}.t.y{color:#D6B875}
+  .box p{color:rgba(245,240,230,.82)}
+  .legend{display:flex;gap:3.4cqw;font-size:2.4cqw;color:rgba(245,240,230,.7);margin:0 0 1cqw 0;letter-spacing:.08em}
+  .legend i{display:inline-block;width:3.2cqw;height:.55cqw;vertical-align:middle;margin-right:.9cqw;border-radius:2px}
+  .heat{display:grid;grid-template-columns:8.2cqw repeat(12,1fr);gap:.55cqw;font-size:2.35cqw}
+  .heat .hd0{color:rgba(245,240,230,.75);letter-spacing:.12em;display:flex;align-items:center;font-size:2.5cqw}
+  .heat .cell{display:flex;align-items:center;justify-content:center;height:5cqw;border-radius:.9cqw;color:#0a1224;font-weight:700;font-family:system-ui,"Microsoft YaHei",sans-serif;font-size:2.3cqw}
+  .heat .idx{text-align:center;color:rgba(245,240,230,.55);font-size:2.1cqw}
+  .mcards{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2cqw}
+  .mcard{border:1px solid rgba(214,184,117,.25);border-radius:1.2cqw;padding:1.15cqw 1.4cqw;display:flex;flex-direction:column;gap:.35cqw;background:rgba(255,255,255,.02)}
+  .mcard .top{display:flex;justify-content:space-between;align-items:baseline;font-size:2.5cqw}
+  .mcard .top b{font-weight:700;letter-spacing:.08em}
+  .mcard .top span{font-size:2.4cqw}
+  .mcard .nt{font-size:2.05cqw;color:rgba(245,240,230,.72);line-height:1.5}
+  .mcard.hi{border-color:rgba(61,214,140,.75)}
+  .mcard.lo{border-color:rgba(228,100,124,.75)}
+  .num{font-family:system-ui,"Microsoft YaHei",sans-serif}
+  .flat{list-style:none;font-size:2.9cqw;line-height:1.95}
+  .flat li{display:flex;gap:1.6cqw;align-items:baseline}
+  .flat li b{font-weight:400;width:3cqw;flex:none}
+  .flat.g li b{color:#3DD68C}.flat.r li b{color:#E4647C}
+  .foot{position:absolute;left:4.8cqw;right:4.8cqw;bottom:3cqw;display:flex;justify-content:space-between;font-size:2.1cqw;color:rgba(245,240,230,.5);letter-spacing:.2em;z-index:1}
+  .foot span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:2cqw}
+  .foot span:last-child{letter-spacing:.3em;font-family:system-ui,sans-serif;font-size:1.9cqw;flex:none}
+  .bar{display:flex;align-items:center;gap:2cqw;margin:1.55cqw 0;font-size:2.9cqw}
+  .bar .lb{width:12.5cqw;flex:none;letter-spacing:.14em;color:rgba(245,240,230,.86)}
+  .bar .tk{flex:1;height:2.4cqw;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}
+  .bar .tk i{display:block;height:100%;border-radius:999px}
+  .bar .vl{width:7cqw;flex:none;text-align:right;font-weight:700;color:#D6B875;font-size:3.3cqw}
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:1.5cqw}
+  .mode{border:1px solid rgba(214,184,117,.28);border-radius:1.4cqw;padding:1.6cqw;text-align:center;background:rgba(255,255,255,.02)}
+  .mode .v{font-size:6.4cqw;font-weight:700;line-height:1}
+  .mode .n{font-size:2.5cqw;letter-spacing:.24em;color:rgba(245,240,230,.78);margin-top:.9cqw}
+  .mode.hi{border-color:rgba(61,214,140,.8)}
+  .mode.hi .v{color:#3DD68C}
+  .tal{border:1px solid rgba(214,184,117,.26);border-radius:1.4cqw;padding:1.5cqw 1.9cqw;margin-bottom:1.2cqw;background:rgba(255,255,255,.02)}
+  .tal b{display:block;font-size:3cqw;letter-spacing:.1em;margin-bottom:.5cqw}
+  .tal p{font-size:2.5cqw;line-height:1.72;color:rgba(245,240,230,.76)}
+  .cols2{display:grid;grid-template-columns:1fr 1fr;gap:2.6cqw}
+  svg text{font-family:"Songti SC","STSong","SimSun",serif}
+
+  /* ---------- 第 5 页：计算依据 ---------- */
+  .p5 .kv{display:flex;justify-content:space-between;gap:2cqw;align-items:baseline;border-bottom:1px dashed rgba(214,184,117,.2);padding:1.25cqw 0;font-size:2.75cqw}
+  .p5 .kv span{color:rgba(245,240,230,.6);flex:none;letter-spacing:.1em}
+  .p5 .kv b{font-weight:600;text-align:right;color:#F5F0E6}
+  .p5 .kv b em{font-style:normal;color:#D6B875}
+  .wx{display:grid;grid-template-columns:5cqw 1fr 6cqw;gap:1.4cqw;align-items:center;font-size:2.6cqw;margin:1.2cqw 0}
+  .wx .tk{height:2.2cqw;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}
+  .wx .tk i{display:block;height:100%;border-radius:999px;background:#D6B875}
+  .p5 .disc{font-size:2.35cqw;line-height:1.85;color:rgba(245,240,230,.6);margin-top:1cqw}
+
+  /* ---------- 打印 ---------- */
+  @page{size:210mm 445mm;margin:0}
+  @media print{
+    body{background:#080F23;padding:0;gap:0;display:block}
+    .hero,.card,.tbar,.fine{display:none!important}
+    #out{width:100%;gap:0;display:block}
+    .page{width:100%;border-radius:0;border:0;page-break-after:always;break-after:page;page-break-inside:avoid;break-inside:avoid;min-height:100vh}
+    .page:last-child{page-break-after:auto;break-after:auto}
+  }
+  @media (max-width:560px){
+    .grid{grid-template-columns:1fr}
+    .hero h1{font-size:27px}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="eb">2027 ANNUAL REPORT · GENERATOR</div>
+  <h1>2027 年度报告生成器</h1>
+  <p>填 6 项信息，现场生成 5 页海报。<b>全部在你的浏览器里算完：不联网、不上传、不保存</b>，关掉页面什么都不留。</p>
+</header>
+
+<form class="card" id="form" autocomplete="off" novalidate>
+  <div class="grid">
+    <div class="field">
+      <label for="name">姓名 <em>只印在封面上，不参与计算</em></label>
+      <input type="text" id="name" maxlength="16" placeholder="例如：小林">
+    </div>
+    <div class="field">
+      <label>性别</label>
+      <div class="seg" id="sexSeg">
+        <label><input type="radio" name="sex" value="女" checked><span>女</span></label>
+        <label><input type="radio" name="sex" value="男"><span>男</span></label>
+        <label><input type="radio" name="sex" value="保密"><span>不填</span></label>
+      </div>
+    </div>
+    <div class="field">
+      <label for="date">出生日期 <em>公历</em></label>
+      <input type="date" id="date" min="1900-01-01" max="2026-12-31">
+    </div>
+    <div class="field">
+      <label for="time">出生时间 <em>几点几分</em></label>
+      <input type="time" id="time" value="12:00">
+      <label class="chk" style="margin-top:2px"><input type="checkbox" id="noTime"> 时辰不详（只算到年月日）</label>
+    </div>
+    <div class="field wide">
+      <label for="city">出生地点 <em>用来把北京时间换算成真太阳时</em></label>
+      <select id="city"></select>
+    </div>
+  </div>
+  <button type="submit" class="btn" id="go">生 成 我 的 2027 年 度 报 告</button>
+  <div class="err" id="err"></div>
+  <div class="fine">不放心可以先看：本页没有后端、没有统计代码，也不发起任何网络请求。断网后刷新照样能用。</div>
+</form>
+
+<div class="tbar" id="bar">
+  <div class="who" id="who"></div>
+  <div class="acts">
+    <button type="button" id="printBtn" class="primary">打印 / 存 PDF</button>
+    <button type="button" id="againBtn">换个人</button>
+  </div>
+</div>
+
+<div id="out"></div>
+
+<script>
+/* =====================================================================
+   1. 基础工具
+   ===================================================================== */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const pad=n=>String(n).padStart(2,"0");
+const GAN="甲乙丙丁戊己庚辛壬癸".split("");
+const ZHI="子丑寅卯辰巳午未申酉戌亥".split("");
+const SX=["鼠","牛","虎","兔","龙","蛇","马","羊","猴","鸡","狗","猪"];
+const WX_GAN=[0,0,1,1,2,2,3,3,4,4];              // 甲乙木 丙丁火 戊己土 庚辛金 壬癸水
+const WX_ZHI=[4,2,0,0,2,1,1,2,3,3,2,4];          // 子水 丑土 寅木 卯木 辰土 巳火 午火 未土 申金 酉金 戌土 亥水
+const WXN=["木","火","土","金","水"];
+
+function hashStr(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h>>>0}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* =====================================================================
+   2. 天文 / 历法计算
+   ===================================================================== */
+// 公历 → 儒略日数（该日正午）
+function jdn(y,m,d){
+  const a=Math.floor((14-m)/12), yy=y+4800-a, mm=m+12*a-3;
+  return d+Math.floor((153*mm+2)/5)+365*yy+Math.floor(yy/4)-Math.floor(yy/100)+Math.floor(yy/400)-32045;
+}
+// 太阳视黄经（度）—— Meeus 低精度算法，只用于算均时差；节气时刻已改为查表，不再现场计算
+function sunLong(jd){
+  const T=(jd-2451545.0)/36525;
+  const L0=280.46646+36000.76983*T+0.0003032*T*T;
+  const M=(357.52911+35999.05029*T-0.0001537*T*T)*Math.PI/180;
+  const C=(1.914602-0.004817*T-0.000014*T*T)*Math.sin(M)+(0.019993-0.000101*T)*Math.sin(2*M)+0.000289*Math.sin(3*M);
+  const om=(125.04-1934.136*T)*Math.PI/180;
+  const lam=L0+C-0.00569-0.00478*Math.sin(om);
+  return ((lam%360)+360)%360;
+}
+/* 节气表：1899–2027 年，每年 24 个节气（小寒→冬至）的北京时间，存"自当年 1 月 1 日 00:00 起的分钟数"，每个数 4 位 36 进制。
+   由独立天文库（VSOP87 太阳视黄经）算出，并与专业历法库逐项核对：1900–2027 抽 432 项，差 ≤1 分钟（多数 <30 秒）。
+   有表就不再现场算——交节误差从 ±12 分钟降到 ≤1 分钟，运行也更快。 */
+const TERM_FROM=1899, TERM_STR="05dt0lqq125j1imw1z8e2fya2wtl3dtx3uzn4c9n4tnh5b3m5sky6a1v6rh078t57q1087468o1w94uj9lhza21daih5ayuw05ng0m0k12f41iwp1zhy2g832x353e3r3v974cjh4tx35bdg5sum6abo6rqr792w7qat87dw8obp95479lrsa2b0aiqwaz4i05x50ma412os1j691zrn2gho2xcw3ede3vj34ct54u715bn45t4k6alc6s0m79ck7qkm87nl8olj95dy9m1na2ktaj0tazed06730mk012yq1jg4201k2grh2xmq3en43vsr4d2u4ugk5bwr5tdz6auy6s9y79m57qtz87x78oux95no9mb6a2unajahazob06gw0mu1138j1jq520bb2h1f2xwe3ewz3w2e4dcl4uq75c6h5tnp6b4n6sjs79vu7r3u886w8p4u95xb9ml1a349ajkbazxw06qp0n3m13ic1jzp20l42haz2y673f6i3wc74dm54v015cg45txk6bee6sto7a5p7rdq88gs8peo96779muta3e4aju1b07q05wf0m9g12o41j5l1zqy2ggy2xc33eck3vi24cs74u5u5bm45t386aka6rz979bh7qja87mi8ok895cw9m0ea2jtaiznazdg06610mj712xs1jfe200o2gqt2xlv3emf3vrx4d214ufp5bvu5td46atx6s9479l27qt487w38ou395mj9maba2tiaj9lazn506fz0msv137n1joy20af2h092xvj3evt3w1i4dbf4up95c5b5tmn6b3i6sio79us7r2q885x8p3r95wg9mk0a33gajjbazx306pp0n2s13hb1jyu20k22ha32y543f5n3wb34dla4uyv5cf75twc6bde6ssf7a4l7rcg88fm8pdf96619mtma3czajswb06l05v90m8b12mx1j4e1zpp2gfp2xau3eba3vgv4cqx4u4q5bku5t286aj16ryb79a87qib87l98oj795bn9lzda2ikaiynazc806520mhz12wr1je41zzl2gpf2xkn3eky3vqk4d0i4ue95bud5tbl6asj6s7l79js7qrm87uv8osl95lb9m8ta2sbaj85azm006el0mrr136a1jnw20932gz62xu53euo3w004da74unq5c405tl56b256sh979td7r1d884i8p2f95uy9mina31wajhwazvh06o70n1513ft1jx820il2h8h2y3o3f403w9n4djl4uxg5cdh5tux6bbq6sr17a327rb688e88pc7964q9msfa3boajrnb05905ty0m6v12lj1j2w1zo92ge62x9c3e9r3vfb4cpe4u325bja5t0f6ahg6rwg798o7qgj87jt8ohk95ab9lxua2hbaix5azaz063j0mgo12v51jcq1zxw2gnz2xiy3ejh3vow4cz24uco5bsv5ta36aqz6s6579i67qq987ta8orb95jt9m7na2qwaj71azkm06dg0mqb13511jmb207o2gxf2xsl3est3vyf4d8b4um45c265tjk6b0f6sfo79rr7qzt88308p0x95tm9mhaa30pajgoazug06n40n0613eq1jw620hd2h7b2y2a3f2p3w824di64uvq5cc15tt66ba96spb7a1l7r9h88cr8pak96399mqua3aaajq6b03y05sl0m5p12ka1j1t1zn12gd12x823e8i3vdy4cnz4u1n5bhr5sz26afw6rv679767qfc87ic8oge958w9lwpa2fxaiw1az9m062g0mfc12u51jbh1zwx2gmq2xhx3ei63vnq4cxm4ubb5brc5t8k6apg6s4k79gp7qoo87ry8ops95il9m67a2pqaj5mazjh06c30mp9133r1jlb206i2gwj2xrh3erz3vxa4d7f4ukx5c165ti96az96sea79qg7qyg881n8ozl95s99mg0a2zdajfeazt306lt0mys13de1jut20g32h5z2y133f1f3w6z4dgy4uur5cas5ts76b8z6soa7a097r8f88bg8p9h96219mpta393ajp6b02t05rm0m4j12j81j0k1zlx2gbr2x6x3e783vcs4cmt4u0i5bgo5sxv6aeu6rtw79637qdy87h88oez957q9lv9a2esaiunaz8j06150mec12su1jag1zvm2glp2xgm3eh53vmh4cwm4ua75bqf5t7m6aok6s3p79fs7qnu87qy8oox95hh9m59a2ojaj4nazi906b20mnz132o1jk0205c2gv52xqa3eqi3vw24d5x4ujr5bzr5th66ay16sdd79pg7qxl880s8oyr95rf9mf4a2yiajehazs506kt0mxs13ce1jtr20f02h4w2xzx3f0b3w5q4dft4ute5c9o5tqu6b7y6sn079zc7r7a88am8p8g96189mota38aajo5b01x05qh0m3k12i11izj1zko2gao2x5n3e633vbi4cll4tz95bfe5swp6adl6rsv794x7qd487g78oeb956v9luqa2dzaiu4az7p060i0mdc12s21j9b1zuo2gkd2xfi3efo3vl84cv34u8u5bou5t666an16s2879ee7qmg87pr8onp95gi9m48a2nraj3razhl06a90mnc131u1jja204e2gub2xp63epk3vut4d4w4uid5bym5tfq6awt6sbw79o67qw687zh8oxf95q79mdxa2xeajdeazr606jv0mwx13bg1jsv20e12h3w2xyv3ez53w4k4deg4us55c875tpk6b6e6sls79xt7r6288968p7a95zv9mnqa370ajn5b00s05pm0m2i12h91iyj1zjw2g9n2x4r3e4y3vag4ckc4txz5be15sv86ac56rr9793h7qbg87es8ocn955h9lt3a2coaiskaz6h05z20mc912qr1j8c1zth2gji2xed3eeu3vk34cu64u7m5bnt5t4w6alu6s0x79d27ql587oc8ome95f29m2wa2maaj2fazg3068w0mlt130h1jhs20322gsu2xnw3eo43vtm4d3g4uh65bx45tei6ava6sal79mm7qut87xz8ow395or9mcma2w1ajc4azpt06il0mvj13a51jrg20cp2h2i2xxi3exs3w374dd74uqs5c6z5to46b566sk879wi7r4f887s8p5m95yg9mm2a35majliazze05nz0m1512fl1ix41zi72g872x333e3i3v8u4cix4twi5bco5stx6aau6rq279257qaa87dd8obg95409lrva2b5airbaz4x05xs0map12pg1j6q1zs22ghs2xcw3ed03vij4csb4u625bm05t3d6ak66rzg79bk7qjo87mx8okx95do9m1fa2kwaj0wazep067e0mkg12z11jgg201m2gri2xme3emq3vs04d214ufi5bvq5tcu6atx6s9079lc7qtc87wq8ouo95nh9mb6a2unajalazod06gz0mu0138h1jpx20b12h0y2xvv3ew73w1l4dbk4up75c5a5tmm6b3i6siv79uz7r39886e8p4l95x69ml3a34dajkiazy305mw0lzp12ed1ivl1zgw2g6l2x1p3e1v3v7f4ch94tuz5bb05ssa6a976roe790m7q8o87c18o9z952v9lqja2a4aiq2az3y05wj0m9n12o31j5k1zqm2ggj2xbd3ebr3vgz4cr24u4j5bks5t1w6aix6ry179aa7qic87lo8ojp95ci9m0ca2juaizyazdp066g0mjf12xy1jf9200e2gq42xl13el73vql4d0f4ue45bu45tbj6asd6s7s79jv7qs687ve8otl95ma9ma8a2tmaj9tazni06gc0mt8137v1jp420ac2h002xuz3ev33w0g4dab4unw5c415tl86b2a6shg79tt7r1t885a8p3695w39mjra33dajjaazx705ls0lyy12de1iuw1zfy2g5w2x0p3e133v6a4cgb4ttr5b9x5sr36a826rna78zh7q7o87ax8o92951r9lpoa292aip8az2w05vq0m8n12nc1j4n1zpx2gfn2xao3ear3vg74cpx4u3l5bjg5t0s6ahk6rwu798y7qh687kh8oim95bf9lzba2iuaiyzazcr065j0mij12x41jeg1zzn2gpf2xkb3ekk3vpt4czr4ud75btc5taf6arh6s6j79iv7qqv87uc8osb95l89m8za2slaj8lazmh06f30ms7136n1jo320942gz12xtu3eu63vzg4d9f4umz5c325tkc6b186sgj79sn7r0w88428p2995uw9miva327ajigazw305ky0lxu12cj1itr1zf22g4p2wzs3dzv3v5d4cf44tsu5b8s5sq36a6y6rm578yb7q6e879q8o7p950k9loaa27vainwaz1r05ug0m7l12m41j3k1zop2gel2x9f3e9q3vey4coy4u2d5bil5szn6agp6rvs79827qg487jh8ohh95ab9ly3a2hmaixoazbh06460mh712vq1jd41zy82go12xiw3ej33vof4cy94ubv5brv5t986aq26s5h79hl7qpx87t58ord95k29m80a2reaj7kazl706e00mqu135i1jmp207y2gxl2xsl3esp3vy44d7y4ull5c1n5tiw6azw6sf279rf7qzh882y8p0w95tu9mhja315ajh2azux05jh0lwk12az1isf1zdf2g3c2wy43dyh3v3p4cdr4tr75b7f5sok6a5l6rkr78x07q56878i8o6n94zf9lnca26saimxaz0n05tf0m6c12kx1j251znb2gcz2x7w3e7z3vdd4cn34u0r5bgo5sy16aeu6ru7796b7qem87hw8og4958x9lwwa2geaiwmazad06360mg412up1jby1zx32gmq2xhl3eho3vmx4cws4ua95bqd5t7i6aol6s3q79g47qo687rp8opo95io9m6fa2q3aj62azk006cm0mpq13451jll206j2gwe2xr33erd3vwi4d6g4ujx5c015th96ay86sdj79pr7qy2881c8ozk95sa9mgaa2zoajfvaztj05ie0lv9129y1ir51zce2g202wx13dx13v2g4cc54tps5b5o5smz6a3s6rj378v97q3h876u8o4y94xu9llpa25aaildayz705rx0m4z12jj1j0w1zm12gbt2x6n3e6w3vc24cm04tzd5bfi5swj6adl6rsn79507qd287gj8oel957k9lvfa2f2aiv4az90061o0meq12t61jaj1zvj2glb2xg33ega3vli4cvc4u8w5bow5t666an16s2e79ej7qmw87q58oog95h79m59a2opaj4zazin06bi0moc13301jk5205c2guw2xpv3epw3vva4d514uio5byo5tfy6aww6sc479of7qwj87zz8oy095qy9meqa2yeajeeazsb05gy0lu3128j1ipy1zay2g0s2wvj3dvt3v0y4caz4tod5b4l5slo6a2r6rhw78u87q2c875q8o3u94wo9lkka243aik8ayy105qs0m3s12id1izo1zkt2gai2x5c3e5f3vap4ckf4ty05bdx5sva6ac36rrh793m7qbz87f98odj956b9luca2dtaiu2az7s060m0mdj12s61j9d1zul2gk72xf33ef53vkf4cu64u7o5bnq5t4w6aly6s1479dk7qlo87p88ona95gb9m42a2nraj3pazhm06a60mna131n1jj220402gtv2xok3eou3vtz4d3y4uhd5bxi5tep6avq6sb079nb7qvl87yz8ox995q29me2a2xiajdqazre05g70lt1127m1ios1z9z2fzk2wui3duj3uzx4c9m4tna5b365skj6a1c6rgp78sv7q15874i8o2r94vn9ljma238aijeayx705pz0m2y12hh1iyr1zjt2g9i2x4a3e4f3v9m4cjh4twv5bd05su36ab66rqa792p7qar87eb8oce955g9ltba2d2ait5az7305zq0mcu12r81j8l1zth2gj82xdv3ee03vj44csy4u6f5bmg5t3q6akn6s0279ca7qko87o08omc95f59m38a2mpaj31azgq069m0mmh13151ji9203g2gsy2xnu3enr3vt34d2q4ugc5bw95tdk6auh6s9s79m37quc87xt8ovy95ox9mcra2wfajchazqd05f20ls5126m1io01z912fyt2wtj3dtq3uyu4c8q4tm25b285sja6a0c6rfh78rv7q00873i8o1n94um9lija225aii9ayw405ou0m1w12ge1ixq1zir2g8h2x393e3c3v8j4ci84tvq5bbm5ssv6a9n6rp179167q9k87cv8ob995439ls7a2bqais2az5s05yo0mbj12q71j7c1zsi2gi12xcx3ecv3vi64cru4u5c5blb5t2h6ajg6ryn79b17qj687mq8okt95dw9m1pa2lgaj1hazfg06820ml612zj1jgx201u2grm2xm93emh3vrk4d1i4uev5bv15tc66at86s8f79kr7qt087we8oum95ni9mbha2v0ajb8azp005dt0lqq125b1imi1z7n2fx82ws33ds33uxe4c724tko5b0j5shw69yo6re278q77pyj871v8o0594sz9lgza20jaigrayuk05ne0m0c12ey1iw61zha2g6w2x1q3e1r3v6y4cgp4tu45ba75srb6a8d6rni78zy7q8287bn8o9q952s9lqma2acaiqdaz4c05wx0ma112od1j5r1zqn2gge2xb03eb63vg84cq34u3h5bjk5t0r6ahr6rx4799f7qhu87l98ojn95ch9m0la2k2aj0caze0066u0mjn12y81jfb200g2gpx2xkt3ekq3vq14czo4uda5bt65taj6arf6s6t79j37qrf87ux8ot695m59ma3a2traj9vaznp05cd0lpc123s1il11z612fvo2wqe3dqi3uvm4c5i4tiv5az15sg469x86rcd78ou7pwz870l8nyr94ru9lfsa1ziaifmaytk05m80lza12do1iuz1zfv2g5j2x053e073v5a4cf04tsg5b8e5spn6a6i6rlx78y57q6l879y8o8f951b9lpia292aiphaz3805w50m9012nn1j4q1zpu2gf92xa23e9v3vf34coo4u265bi35szc6aga6rvl79807qg987jv8oi295b69lz3a2ivaiyyazcx065l0mip12x31jeg1zzc2gp22xjm3ejr3vor4cyl4ubv5bs05t936aq76s5e79hu7qq487to8ory95ky9m8za2slaj8tazmn05bf0loe122x1ik61z582fuu2wpm3dpl3uus4c4f4thw5axq5sf069vs6rb678nc7pvs86z58nxk94qh9lema1y7aiejaysb05l70ly412cr1itx1zf22g4m2wzf3dze3v4l4ce94trn5b7m5sop6a5o6rku78x97q5e87918o77950d9loaa284aio8az2905uv0m8012mc1j3p1zok2gea2x8u3e8z3vdz4cnu4u155bh85syd6afd6run796z7qfc87is8oh695a49ly9a2huaiy6azby064t0mho12w91jde1zyg2gny2xir3ein3vnx4cxi4ub45bqz5t8c6ap66s4l79gt7qp687sl8oqv95jt9m7ua2rhaj7pazlk05ad0lnc121v1ij41z452ftr2woh3doj3utn4c3g4tgt5awx5se069v46ra978mq7puv86yh8nwm94pp9ldka1xcaidfayre05k20lx712bl1isy1zdv2g3k2wy53dy83v384ccz4tqc5b6b5snj6a4g6rju78w37q4k877y8o6e94za9lnga26zaincaz1205tz0m6t12lg1j2i1znn2gd32x7w3e7q3vcz4cmj4u025bfx5sx76ae46rti795w7qe887hu8og395969lx4a2guaiwyazau063h0mgh12uv1jc41zx12gmo2xha3ehe3vmf4cwa4u9l5bpq5t6t6any6s3679fo7qny87rl8opv95iy9m6xa2qnaj6sazkn059b0lm9120o1ihv1z2s2fse2wn23dn23us74c1v4tfc5av85scj69td6r8s78l07pth86wv8nvd94oa9lcha1w3aicgayq805j40lvy12ak1irl1zco2g232wwu3dwo3v1v4cbg4tox5b4u5sm16a316ria78uq7q2z876n8o4v94y29lm1a25waim1az0205sp0m5s12k41j1e1zm62gbs2x683e6a3vb64cky4ty75beb5svf6aci6rrt794a7qco87g98oeo957p9lvua2fhaivsaz9m062f0mfc12tv1jaz1zvz2glf2xg33efx3vl24cul4u835bnx5t596am36s1k79du7qmc87pt8oo995h89m5da2p0aj5aazj4057y0lkv11zf1igk1z1m2fr42wlu3dlr3uqu4c0i4tdt5att5saw69ry6r7478jm7pru86vk8ntr94mz9laxa1utaiaxayoy05hl0lup12921iqe1zb72g0v2wvd3dvf3v0c4ca24tna5b395skd6a1a6rgm78sx7q1e874w8o3e94we9lkna24baikqayyj05rg0m4b12iw1izy1zl02gae2x553e4w3va34cjk4tx25bcv5su56aaz6rqd792p7qb387eo8od195659lu8a2e0aiu8az86060w0mdw12sc1j9j1zug2gk02xel3eel3vjl4ctc4u6m5bmq5t3s6akx6s0479cm7qku87oj8omr95fx9m3xa2nqaj3wazhv056k0ljn11y11ifb1z062fpt2wkd3dkd3upe4bz24tcf5asc5s9k69qf6r5u78i27pqk86ty8nsg94ld9l9la1t7ai9mayne05gc0lt7127v1ioy1za22fzg2wu83du03uz64c8p4tm55b205sj86a056rfg78rw7q07873v8o2594vc9ljca236aijbayxb05py0m3012hd1iyn1zjg2g922x3k3e3m3v8i4cia4tvj5bbn5ssp6a9u6rp4791n7qa187dp8oc395579ltba2d1aitaaz7505zv0mcs12r81j8d1zta2gir2xde3eda3vie4crz4u5h5blc5t2o6ajj6rz179bb7qju87nc8olv95ev9m32a2mpaj32azgu055o0lii11x21ie31yz42foj2wj83dj33uo84bxu4tb95ar85s8e69pg6r4o78h77pph86t88nrh94kr9l8ra1snai8taymv05fi0lsm126x1io71z8x2fyj2wsx3dsx3uxr4c7i4tkq5b0r5shv69yw6re878qn7pz4872p8o1894ub9lika22aaiipaywk05ph0m2d12gx1ixz1ziy2g8a2x2x3e2m3v7p4ch54tul5bad5srp6a8k6ro2790f7q8y87ck8ob095449lsaa2c1aisbaz6805z10mbz12qg1j7l1zsj2ghz2xck3ecg3vhe4cr24u4b5bkc5t1e6aij6rxr79ad7qin87mg8okq95dz9m20a2lvaj21azg1054p0lhs11w51idf1yy82fnv2wic3dic3un94bww4ta65aq25s7769o26r3g78fr7poa86rs8nqd94je9l7pa1rcai7tayll05ej0lre12601in11z832fxg2ws63drw3ux14c6h4tjx5azp5sgw69xr6rd378ph7pxv871j8nzx94t69lhaa216aiheayve05o40m1412fh1iwo1zhh2g702x1h3e1f3v6b4cg14tt85b9b5sqc6a7g6rmo78z87q7k87bb8o9p952w9lr1a2avair5az5405xu0mau12p81j6e1zr82ggp2xb73eb23vg34cpn4u325bix5t076ah26rwk798t7qhd87ku8ojd95cd9m0ma2kaaj0pazeh053f0lg911uv1ibw1ywx2fm92wgy3dgp3ult4bvc4t8q5aom5s5t69mt6r2478em7pmx86qn8nox94i69l66a1q3ai69aykb05cz0lq3124f1ilp1z6h2fw22wqf3dqe3uv74c4w4ti15ay25sf469w66rbh78nz7pwf87038nyl94rq9lfza1zqaig3ayty05ms0lzp12e61iv91zg62g5j2x053dzv3v4w4cec4trr5b7j5sou6a5o6rl778xk7q66879r8o8b951f9lpoa29eaipqaz3k05wd0m9712no1j4p1zpn2gf02x9m3e9f3veg4co14u1c5bhc5syf6afj6rus797e7qfq87jk8ohx95b99lzaa2j8aizeazdg05220lf411te1iam1yvb2fkw2wfa3df83uk34btr4t6z5amy5s4269l06r0d78cr7pla86ov8nng94gj9l4wa1omai54ayiz05bx0los123c1ikc1z5a2fuk2wp63dou3utw4c3a4tgq5awh5sdr69ul6ra178mf7pux86yl8nx294qb9leia1yeaieqaysq05li0lyi12cx1iu11zeu2g492wyo3dyh3v3b4ccx4tq45b655sn66a4c6rjm78w97q4m878h8o6v95069loba288aiohaz2i05v80m8a12mm1j3t1zol2ge22x8i3e8c3vd84cms4u025bfx5sx56ae16rtj795v7qeh87i18ogo959q9ly2a2hqaiy7azbz050y0lds11sd1i9d1yuf2fjq2wee3de33uj64bsm4t5z5als5s2z69jw6qz978bq7pk486nw8nma94fm9l3qa1noai3wayhz05ao0lnr12231ijb1z422ftl2wnz3dnw3uso4c2b4tff5avf5scf69ti6r8r78la7ptq86xh8nw094p99ldja1xeaidsayrr05kk0lxj12by1it21zdw2g392wxr3dxi3v2h4cbx4tpa5b525smc6a376riq78v17q3o87798o5v94yz9lnba271ainhaz1c05u80m7312lm1j2m1znj2gcu2x7g3e753vc64clp4tz15bey5sw46ad66rsh79537qdf87h98ofl958y9lx0a2gyaix5azb804zw0lcz11ra1i8j1yt92fit2wd53dd33uhv4brj4t4p5ako5s1r69is6qy478ak7pj386mq8nla94ef9l2qa1mhai2xaygs059p0lml12141ii61z342fsf2wn13dmp3urp4c134teh5au75sbi69sc6r7v78k97psu86wi8nv394oa9lcka1wdaicqayqn05jf0lwb12aq1irs1zcm2g1y2wwf3dw73v134can4tnv5b3u5skx6a236rhd78u27q2h876e8o4u94y89lmca26baimiaz0j05t60m6712kf1j1l1zm92gbq2x623e5x3var4ckd4txn5bdk5sur6abp6rr6793l7qc887fv8oej957n9lw2a2fsaiw9aza204yz0lbs11qb1i781ys62fhd2wbz3dbl3ugn4bq14t3g5aj85s0i69hf6qwu789b7pht86ll8nk394df9l1na1lmai1xayfz058q0llr12031ih71z1w2fr92wlk3dlc3uq24bzn4tcq5asq5s9q69qv6r6578is7pr886v48ntm94n09lb9a1v8aibmaypo05ih0lvh129u1iqy1zbo2g102wvd3dv23uzv4c994tmi5b2a5sjj6a0f6rfz78sd7q13874q8o3g94wl9lkza24rail9ayz305s10m4v12jf1j0d1zlb2gai2x523e4o3v9m4cj04twa5bc35st86aa86rpl79277qan87ek8od0956f9luka2ekaiutaz8w04xl0lao11oy1i661yqv2fgd2wao3dak3uf94bov4t1x5ahu5ryt69fu6qv4787m7pg486jv8nih94br9l04a1jzai0gayef057b0lk911yq1ifs1z0n2fpy2wkg3dk33up14byd4tbo5ard5s8l69pd6r4v78h77ppt86th8ns594le9l9sa1tnaia4ayo205gy0ltu128a1ip91za32fzd2wtt3dti3uyd4c7u4tl25b0z5si169z56ref78r27pzg873e8o1t94v99ljea23gaijpayxu";
+function termMin(year,i){
+  const k=(year-TERM_FROM)*96+i*4;
+  return parseInt(TERM_STR.substr(k,4),36);
+}
+// 中国夏令时（1986–1991）：每年 4/5 月某个周日 02:00 拨快 1 小时，9 月某个周日 02:00 拨回（钟表 02:00→01:00）
+const DST_WIN=[[1986,5,4,9,14],[1987,4,12,9,13],[1988,4,10,9,11],[1989,4,16,9,17],[1990,4,15,9,16],[1991,4,14,9,15]];
+function inChinaDST(y,m,d,h){
+  const w=DST_WIN.find(a=>a[0]===y); if(!w) return false;
+  const t=y*10000+m*100+d, s=y*10000+w[1]*100+w[2], e=y*10000+w[3]*100+w[4];
+  if(t>s&&t<e) return true;
+  if(t===s) return h>=2;      // 开始日 02:00 起
+  if(t===e) return h<2;       // 结束日 02:00 前仍是夏令时（02:00 已拨回 01:00 标准时）
+  return false;
+}
+// 均时差（分钟）：由太阳视黄经与黄赤交角反算视赤经（Meeus 28.1），比经验公式准（旧公式最大偏 1.2 分钟）
+function eotMin(jdUT){
+  const T=(jdUT-2451545.0)/36525;
+  const lam=sunLong(jdUT)*Math.PI/180;
+  const eps=(23.439291-0.0130042*T)*Math.PI/180;
+  const ra=Math.atan2(Math.cos(eps)*Math.sin(lam),Math.cos(lam))*180/Math.PI;
+  const om=(125.04-1934.136*T)*Math.PI/180, dpsi=-0.00478*Math.sin(om);
+  const L0=((280.46646+36000.76983*T+0.0003032*T*T)%360+360)%360;
+  let E=L0-0.0057183-ra+dpsi*Math.cos(eps);
+  E=((E+180)%360+360)%360-180;
+  return E*4;
+}
+/* 由出生信息算出全部"可确定的量" */
+function computeBase(inp){
+  const {y,m,d,h,mi,lon,hasTime}=inp;
+  // —— 先换成东八区标准时：1986–1991 夏令时期间钟表快 1 小时，要减 60 分钟（可能落到前一天）
+  const dst=hasTime&&inChinaDST(y,m,d,h);
+  const stdMin=(hasTime?h*60+mi:720)-(dst?60:0);
+  const dateMin=jdn(y,m,d)*1440+stdMin;                  // 东八区绝对时刻（分钟）
+  const jdUT=jdn(y,m,d)-0.5+stdMin/1440-8/24;            // 同一时刻的 UT 儒略日
+  // —— 真太阳时 = 东八区标准时 + 经度差 + 均时差
+  const lonCorr=(lon-120)*4;
+  const eq=eotMin(jdUT);
+  const corr=lonCorr+eq;
+  let raw=Math.round(stdMin+corr);
+  const shift=Math.floor(raw/1440);
+  const tstMins=raw-shift*1440;
+  const tstH=Math.floor(tstMins/60), tstMi=tstMins%60;
+  const useH=hasTime?tstH:12;
+
+  // —— 节气定位（查表）：把 y-1 和 y 两年的 48 个节气排好，找最后一个 ≤ 出生时刻的
+  const terms=[];
+  for(const yr of [y-1,y]) for(let i=0;i<24;i++) terms.push({t:jdn(yr,1,1)*1440+termMin(yr,i), i});
+  let cur=terms[0];
+  for(const k of terms){ if(k.t<=dateMin) cur=k; else break; }
+
+  // —— 年柱（立春为界，立春是年内第 3 个节气，下标 2）
+  const lichun=jdn(y,1,1)*1440+termMin(y,2);
+  const solarYear=dateMin<lichun?y-1:y;
+  const yIdx=((solarYear-4)%60+60)%60;
+  const yGan=yIdx%10;
+  // —— 月柱（十二"节"为界，节在下标 0,2,4…；若当前落在"气"上，仍归上一个"节"）
+  const jIdx=cur.i%2===1?cur.i-1:cur.i;
+  const mIdx=(jIdx/2+11)%12;                             // 0=寅 … 11=丑
+  const mGan=((yGan%5)*2+2+mIdx)%10;
+  const mZhi=(mIdx+2)%12;
+  // —— 日柱（真太阳时 23:00 换日）
+  const baseJ=jdn(y,m,d)+shift;
+  const dayJ=hasTime?(useH>=23?baseJ+1:baseJ):jdn(y,m,d);
+  const dIdx=((dayJ+49)%60+60)%60;
+  const dGan=dIdx%10;
+  // —— 时柱
+  const hZhi=Math.floor(((useH+1)%24)/2);
+  const hGan=((dGan%5)*2+hZhi)%10;
+
+  const gz=i=>GAN[i%10]+ZHI[i%12];
+
+  // —— 五行统计
+  const wx=[0,0,0,0,0];
+  const add=(g,z)=>{wx[WX_GAN[g]]++; wx[WX_ZHI[z]]++;};
+  add(yGan,yIdx%12); add(mGan,mZhi); add(dGan,dIdx%12);
+  if(hasTime) add(hGan,hZhi);
+
+  // —— 星座（太阳黄经，以"中气"为界：春分 0° 起白羊；气在下标 1,3,5…，春分是下标 5）
+  let gas={i:5};
+  for(const k of terms){ if(k.i%2===1 && k.t<=dateMin) gas=k; }
+  const SIGN=["白羊","金牛","双子","巨蟹","狮子","处女","天秤","天蝎","射手","摩羯","水瓶","双鱼"];
+  const sign=SIGN[((gas.i-5)/2+12)%12];
+
+  // —— 生命灵数（保留 11 / 22 主数）
+  const digits=(`${y}${pad(m)}${pad(d)}`).split("").reduce((a,c)=>a+(+c),0);
+  let lp=digits; while(lp>9&&lp!==11&&lp!==22) lp=String(lp).split("").reduce((a,c)=>a+(+c),0);
+
+  // —— 九星（気学）本命星：年数字和→一位数 r，11-r（>9 再减 9）
+  let r=String(solarYear).split("").reduce((a,c)=>a+(+c),0);
+  while(r>9) r=String(r).split("").reduce((a,c)=>a+(+c),0);
+  const kyusei=((11-r)>9? (11-r)-9 : (11-r));  // 1..9
+
+  // —— 2027 流年
+  const fIdx=((2027-4)%60+60)%60;
+  const age2027=2027-y;   // 2027 年生日当天满的周岁
+
+  return {
+    hasTime, dst, stdMin, y,m,d,h,mi, lon, shift, lonCorr:Math.round(lonCorr), eq:Math.round(eq), corr:Math.round(corr),
+    tst:`${pad(tstH)}:${pad(tstMi)}`, tstShift:shift,
+    solarYear, yearGZ:gz(yIdx), yearZhi:yIdx%12, shengxiao:SX[yIdx%12],
+    monthGZ:GAN[mGan]+ZHI[mZhi], dayGZ:GAN[dGan]+ZHI[dIdx%12],
+    hourGZ:hasTime?GAN[hGan]+ZHI[hZhi]:null,
+    yGan,mGan,dGan,hGan:hasTime?hGan:null,
+    dMain:GAN[dGan]+WXN[WX_GAN[dGan]],
+    wx, sign, lifePath:lp, kyusei, kyuseiName:["","一白水星","二黑土星","三碧木星","四绿木星","五黄土星","六白金星","七赤金星","八白土星","九紫火星"][kyusei],
+    flow2027:gz(fIdx), flowSX:SX[fIdx%12], age2027
+  };
+}
+function jdFrom(y,m,d,h,mi){return jdn(y,m,d)-0.5+(h+mi/60)/24}
+
+/* =====================================================================
+   3. 文案素材
+   ===================================================================== */
+const CITY=[
+  ["北京",116.41],["上海",121.47],["天津",117.20],["重庆",106.55],["广州",113.26],["深圳",114.06],
+  ["杭州",120.16],["南京",118.80],["苏州",120.58],["武汉",114.31],["成都",104.07],["西安",108.94],
+  ["长沙",112.94],["郑州",113.62],["济南",117.12],["青岛",120.38],["沈阳",123.43],["大连",121.61],
+  ["哈尔滨",126.53],["长春",125.32],["石家庄",114.51],["太原",112.55],["呼和浩特",111.75],["福州",119.30],
+  ["厦门",118.09],["南昌",115.86],["合肥",117.28],["昆明",102.83],["贵阳",106.63],["南宁",108.32],
+  ["海口",110.20],["兰州",103.82],["西宁",101.78],["银川",106.23],["乌鲁木齐",87.62],["拉萨",91.14],
+  ["宁波",121.55],["无锡",120.30],["温州",120.70],["徐州",117.28],["洛阳",112.45],["唐山",118.18],
+  ["烟台",121.39],["珠海",113.58],["汕头",116.68],["佛山",113.12],["东莞",113.75],["香港",114.17],
+  ["澳门",113.54],["台北",121.52]
+];
+const AXIS_DESC={事业:"把事做成",财富:"钱与资源",感情:"亲密关系",健康:"精力管理",学习:"吸收新知",人际:"贵人与协作",创造:"输出作品",心态:"情绪稳定"};
+const YEAR_CHAR=[["破","破局","先拆掉旧的，再谈新的"],["稳","稳中求进","不求快，求不断"],["启","开启新章","从零搭一个新架子"],["收","收束兑现","把攒下的东西换成结果"],["进","主动进取","向前一步，不等风向"],["藏","蓄势待发","少说多做，给来年攒弹药"],["拓","开拓边界","换个圈子、换个做法"],["融","融合资源","把散落的零件拼起来"],["定","定心定位","先想清楚要什么"],["跃","跃迁升级","从量变跳到质变"]];
+const HI_NOTE=["主动曝光，机会落在台面上","适合签约、发布、谈判","推进最顺，别浪费窗口","贵人出现，多约人见面","手感最好，适合动手做东西","收支两旺，可以适度加码","状态在线，多出门见人","适合启动新项目或新习惯","表达加分，适合公开分享","适合收尾兑现，把账结清","开局顺，先把关键一步走掉","适合学硬技能，投入有回报"];
+const MID_NOTE=["稳步推进，不抢跑","按部就班，先做重要的事","小步试错，别押大注","把节奏放慢一点","适合整理和复盘","正常发挥，注意沟通方式","保持节奏，别临时改计划","事情偏多，学会排优先级","适合打基础，不求显眼","合作里多让一步"];
+const LO_NOTE=["宜守不宜攻，先减支点","不做大额决定，留现金","谨防情绪消耗和口舌","容易拖延，把任务拆小","别硬撑，先把身体顾好","少凑热闹，专注手上事","支出容易失控，管住手","适合停下来检查方向","沟通易起误会，话留三分","避开高风险合作"];
+const TALENTS=[
+  ["信息嗅觉","对新工具、新机会的感知比同龄人早半步，适合做「第一个吃螃蟹」的人。"],
+  ["把复杂讲简单","天然的翻译者体质，能把专业内容讲成人人听得懂的话。"],
+  ["跨界拼装","不擅长单点深挖，却擅长把不同领域的零件拼成新东西。"],
+  ["长线耐力","短期不抢眼，但能把一件枯燥的事重复到出结果。"],
+  ["细节校准","别人说「差不多」的地方，你能一眼挑出真的错。"],
+  ["一对一沟通","人多的场合不显眼，单独聊天时很有说服力。"],
+  ["审美判断","说不出道理，但能一眼看出「哪里不对」，适合把关品质。"],
+  ["乱局稳定感","越乱的时候越冷静，适合当现场那个不慌的人。"],
+  ["从零搭架子","面对没做过的事，能自己找出第一步。"],
+  ["情绪雷达","能察觉到气氛的细微变化，适合做协调、陪伴与被信任的人。"]
+];
+const START_POOL=["把想做的事写成一个 90 天计划","固定每周三次运动","把一项技能练到能对外交付","坚持记账并设定自动储蓄","主动认识三位比自己强的人","公开输出，建立自己的资料页","把睡眠当成硬指标来守","读完三本行业以外的书","把主要收入拆成「保底＋进攻」两条腿","每周留半天不安排任何事","给重要的关系留出固定时间","开始记录灵感，每周归档一次"];
+const STOP_POOL=["同时开五个新坑","用熬夜换效率","为面子消费、冲动下单","和消耗型的人反复解释","等「准备好了」再开始","无目的地刷屏到深夜","把别人的节奏当自己的截止日","一次性押上全部积蓄","在情绪上头时做决定","为了合群参加无效社交","囤课囤书却不动手","拖着不体检、不看医生"];
+const LP_DESC={1:["开创者","喜欢自己开个头，讨厌被安排。"],2:["协调者","天生的协调者，先照顾别人的感受。"],3:["表达者","有表达欲，点子多、情绪也丰富。"],4:["建设者","踏实讲秩序，做东西喜欢先打地基。"],5:["自由探索者","最怕单调，需要变化和自由度。"],6:["照顾者","责任感强，习惯替别人扛。"],7:["思考者","爱追问到底，喜欢一个人想清楚。"],8:["实干经营者","对结果和资源敏感，适合做经营。"],9:["理想主义者","在意意义感，对人友善但有边界。"],11:["直觉洞察者","敏感又敏锐，常常先感觉到答案。"],22:["大格局建设者","想得大也肯落地，压力与能力并存。"]};
+const SIGN_DESC={白羊:"直球行动派",金牛:"稳扎稳打的务实派",双子:"信息量很大的好奇心",巨蟹:"重感情的保护者",狮子:"要舞台也扛责任",处女:"细节控与优化者",天秤:"擅长权衡与协调",天蝎:"深挖到底的专注",射手:"要远方也要自由",摩羯:"长线主义的执行者",水瓶:"反常规的独立思考",双鱼:"感受力强的共情者"};
+const KYUSEI_DESC=["","外柔内刚，靠人脉与信息吃饭","慢热但稳，靠耐力和积累","直率有冲劲，靠行动力开路","好学善变通，靠学识与表达","位置感强，能扛事","讲规则有主见，适合管理与专业","会说话会来事，靠社交与流动性","务实守成，适合扎根一亩三分地","有感染力，适合出头与展示"];
+const SX_DESC=["机敏，会抓机会","耐力型，认死理","有冲劲，敢抢先","温和谨慎，先看清楚","气场强，要做主角","冷静善谋，话不多","爱自由，行动快","温和有审美，慢热","灵活，点子多","讲究条理，爱较真","忠诚可靠，重承诺","随和，有福气，不较劲"];
+
+/* =====================================================================
+   4. 由"可确定的量"生成报告数据（确定性：同一输入永远同一结果）
+   ===================================================================== */
+function buildReport(B, name, sex){
+  const seedStr=[B.yearGZ,B.monthGZ,B.dayGZ,B.hourGZ||"-",B.sign,B.lifePath,B.kyusei,sex].join("|");
+  const rnd=mulberry32(hashStr(seedStr));
+  const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+  const pick=a=>a[Math.floor(rnd()*a.length)];
+
+  /* —— 雷达八维 */
+  const labels=["事业","财富","感情","健康","学习","人际","创造","心态"];
+  let vals=labels.map(()=>ri(72,93));
+  // 用可确定的量做一点定向偏移，让不同命理结果有差异（不是预测，是规则映射）
+  vals[4]=clamp(vals[4]+(B.lifePath>=7?4:0),70,95);          // 学习 ← 灵数偏"思考型"加分
+  vals[6]=clamp(vals[6]+(B.wx[0]+B.wx[1]>=4?4:0),70,95);    // 创造 ← 木火偏旺加分
+  vals[3]=clamp(vals[3]+(B.wx[4]>=2?3:0),70,95);            // 健康 ← 水足加分
+  if(Math.max(...vals)-Math.min(...vals)<9){const i=vals.indexOf(Math.max(...vals)); vals[i]=clamp(vals[i]+3,70,95)}
+  const radar=labels.map((k,i)=>[k,vals[i]]);
+  const score=Math.round(vals.reduce((a,b)=>a+b,0)/vals.length);
+  const sorted=[...radar].sort((a,b)=>b[1]-a[1]);
+  const top=sorted.slice(0,2), low=sorted.slice(-2).reverse();
+  const grade=score>=90?"S 级 · 高能之年":score>=86?"A+ 级 · 上升之年":score>=82?"A 级 · 稳中有进":score>=78?"B+ 级 · 蓄力之年":"B 级 · 调整之年";
+  const yc=pick(YEAR_CHAR);
+
+  /* —— 月份 */
+  const mean=score;
+  const months=[]; for(let i=0;i<12;i++) months.push(clamp(Math.round(mean+(rnd()-0.45)*30),66,96));
+  // 让全年最高最低拉开，便于分层
+  const mx=Math.max(...months), mn=Math.min(...months);
+  if(mx-mn<18){const ihi=months.indexOf(mx), ilo=months.indexOf(mn); months[ihi]=clamp(mx+6,0,96); months[ilo]=clamp(mn-6,66,96)}
+  const mMean=months.reduce((a,b)=>a+b,0)/12;
+  const tier=i=>months[i]>=mMean+7?"hi":(months[i]<=mMean-7?"lo":"mid");
+  const used={hi:new Set(),mid:new Set(),lo:new Set()};
+  const pickU=(pool,u)=>{const c=pool.filter(x=>!u.has(x));const p=c.length?c:pool;const v=p[Math.floor(rnd()*p.length)];u.add(v);return v};
+  const notes=months.map((v,i)=>{const t=tier(i);return t==="hi"?pickU(HI_NOTE,used.hi):t==="lo"?pickU(LO_NOTE,used.lo):pickU(MID_NOTE,used.mid)});
+  const bestIdx=[...months].map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).slice(0,3).map(a=>a[1]);
+  const worstIdx=[...months].map((v,i)=>[v,i]).sort((a,b)=>a[0]-b[0]).slice(0,3).map(a=>a[1]);
+
+  /* —— 四维热力图 */
+  const heatDef=[["事业",6,4],["财富",-3,6],["感情",-8,7],["健康",-4,7]];
+  const heat={};
+  heatDef.forEach(([k,off,sp])=>{heat[k]=months.map(v=>clamp(Math.round(v+off+(rnd()-0.5)*sp),60,96))});
+
+  /* —— 人生曲线 */
+  const from=B.y;
+  const to=Math.min(2048,Math.max(2036,from+24));
+  const n=to-from+1;
+  let cur=73+rnd()*7;
+  const life=[]; for(let i=0;i<n;i++){cur=clamp(cur+(rnd()-0.5)*12+(79-cur)*0.14,66,90); life.push(Math.round(cur))}
+  const i27=2027-from;
+  if(i27>=0&&i27<n) life[i27]=score;           // 与第 1 页"年度综合评分"是同一个数，避免两页打架
+  const marks=[[from,"出生"]];
+  if(i27>=0&&i27<n) marks.push([2027,"★ 重点年"]);
+  let hi26=-1,hi26v=0; life.forEach((v,i)=>{if(from+i>2027&&v>hi26v){hi26v=v;hi26=i}});
+  if(hi26>=0 && (i27<0 || Math.abs(hi26-i27)>=3)) marks.push([from+hi26,"下一高点"]);
+
+  const past=[]; life.forEach((v,i)=>{if(from+i<2027) past.push([v,from+i])});
+  const highYears=[...past].sort((a,b)=>b[0]-a[0]).slice(0,3);
+  const lowYears=[...past].sort((a,b)=>a[0]-b[0]).slice(0,3);
+  const fut=[]; life.forEach((v,i)=>{if(from+i>2027) fut.push([v,from+i])});
+  const futTop=[...fut].sort((a,b)=>b[0]-a[0]).slice(0,3);
+  const nextTop=futTop.length?futTop[0]:[score,2027];
+
+  /* —— 能力 */
+  const abLabels=["创造力","学习力","适应力","分析力","表达力","决策力","执行力","领导力"];
+  const abilities=abLabels.map(k=>[k,ri(70,94)]).sort((a,b)=>b[1]-a[1]);
+
+  /* —— 天赋三选 */
+  const tp=[...TALENTS]; const talents=[]; for(let i=0;i<3;i++) talents.push(tp.splice(Math.floor(rnd()*tp.length),1)[0]);
+
+  /* —— 工作方式 */
+  const modes=[["打工",ri(68,82)],["创业",ri(72,86)],["自由职业",ri(74,92)],["副业变现",ri(78,95)]];
+  const maxMode=modes.reduce((a,b)=>b[1]>a[1]?b:a);
+  const conclusion={
+    "副业变现":"主业保底 + 副业进攻，是这份画像给出的最优解。纯打工浪费了你的创造力，裸辞创业风险又过高，副业这条斜线才是今年的主战场。",
+    "自由职业":"独立接活的适配度最高：先攒够 6 个月生活费，再谈全职自由；现在就用业余时间接第一单。",
+    "创业":"适合自己带队做一件事，但别裸辞——先用最小成本验证需求，跑通了再加大投入。",
+    "打工":"在大平台里借力是当前最省力的路径：把时间换成能带走的经验、人脉和方法，而不只是工资。"
+  }[maxMode[0]];
+
+  /* —— 开始 / 放弃 */
+  const sp=[...START_POOL], stp=[...STOP_POOL];
+  const start=[]; for(let i=0;i<5;i++) start.push(sp.splice(Math.floor(rnd()*sp.length),1)[0]);
+  const stop=[]; for(let i=0;i<5;i++) stop.push(stp.splice(Math.floor(rnd()*stp.length),1)[0]);
+
+  /* —— 文案 */
+  const summary=[`${top[0][0]}（${top[0][1]}）和${top[1][0]}（${top[1][1]}）是这一年的两个支点，${low[0][0]}（${low[0][1]}）是唯一明显要补的短板。`,
+    `八项里有 ${vals.filter(v=>v>=80).length} 项在 80 分以上，属于"底盘稳"的年份；真正拉开差距的是${top[0][0]}，真正容易翻车的是${low[0][0]}。`,
+    `不是躺赢年：${top[0][0]}给了足够的势能，但要靠${low[1][0]}与${low[0][0]}这两处稳住下限，才拿得到那份高分。`][ri(0,2)];
+  const opp=`${top[0][0]}是主战场（${AXIS_DESC[top[0][0]]}）：把七成精力压在这一件事上，${bestIdx.slice(0,2).map(i=>i+1).join(" 月、")} 月最适合出手。`;
+  const risk=`${low[0][0]}与${low[1][0]}要提前设上限：${worstIdx.slice(0,2).map(i=>i+1).join(" 月、")} 月不做大额决定，${low[0][0]}上的投入别超过预算的三成。`;
+
+  return {
+    year:2027, owner:name?name:`命主`, sex,
+    yearChar:yc[0], yearCharSub:`年度汉字 · ${yc[1]}`, yearCharLine:yc[2],
+    score, grade, summary, radar, keywords:[`${top[0][0]}优先`,`${low[0][0]}设上限`,yc[1],`${bestIdx[0]+1}月出手`,`${worstIdx[0]+1}月收手`],
+    opp, risk,
+    months, heat, notes, bestIdx, worstIdx,
+    life:{from,to,scores:life,marks}, highYears, lowYears, futTop, nextTop,
+    abilities, talents, modes, maxMode, conclusion, start, stop,
+    seedStr
+  };
+}
+
+/* =====================================================================
+   5. SVG 绘图
+   ===================================================================== */
+const G="#D6B875", GR="#3DD68C", RD="#E4647C", NB="#080F23";
+function radarSVG(items){
+  const size=470,cx=235,cy=235,R=138,n=items.length;
+  const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return [cx+Math.cos(a)*r,cy+Math.sin(a)*r]};
+  let s=`<svg viewBox="0 0 ${size} ${size}" width="100%">`;
+  for(let ring=1;ring<=4;ring++){
+    const ps=items.map((_,i)=>pt(i,R*ring/4).map(v=>v.toFixed(1)).join(",")).join(" ");
+    s+=`<polygon points="${ps}" fill="none" stroke="rgba(214,184,117,.22)" stroke-width="1.2"/>`;
+  }
+  items.forEach((it,i)=>{const [x,y]=pt(i,R);s+=`<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(214,184,117,.2)" stroke-width="1"/>`});
+  const d=items.map((it,i)=>pt(i,R*it[1]/100).map(v=>v.toFixed(1)).join(",")).join(" ");
+  s+=`<polygon points="${d}" fill="rgba(214,184,117,.20)" stroke="${G}" stroke-width="3" stroke-linejoin="round"/>`;
+  items.forEach((it,i)=>{
+    const [x,y]=pt(i,R*it[1]/100);
+    s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${G}"/>`;
+    const [lx,ly]=pt(i,R+30);
+    const anchor=lx>cx+8?"start":(lx<cx-8?"end":"middle");
+    s+=`<text x="${lx.toFixed(1)}" y="${(ly+6).toFixed(1)}" fill="rgba(245,240,230,.82)" font-size="22" text-anchor="${anchor}" letter-spacing="2">${esc(it[0])}</text>`;
+  });
+  return s+`</svg>`;
+}
+function lineSVG(vals){
+  const W=1000,H=360,pl=46,pr=22,pt_=28,pb=40, min=60,max=100;
+  const x=i=>pl+(W-pl-pr)*i/(vals.length-1);
+  const y=v=>pt_+(max-v)/(max-min)*(H-pt_-pb);
+  const best=[...vals].map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).slice(0,3).map(a=>a[1]);
+  const worst=[...vals].map((v,i)=>[v,i]).sort((a,b)=>a[0]-b[0]).slice(0,3).map(a=>a[1]);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;
+  [60,70,80,90,100].forEach(g=>{
+    s+=`<line x1="${pl}" y1="${y(g).toFixed(1)}" x2="${W-pr}" y2="${y(g).toFixed(1)}" stroke="rgba(214,184,117,.16)" stroke-width="1"/>`;
+    s+=`<text x="${pl-8}" y="${(y(g)+5).toFixed(1)}" fill="rgba(245,240,230,.45)" font-size="18" text-anchor="end">${g}</text>`;
+  });
+  const area=`M${x(0)},${H-pb} `+vals.map((v,i)=>`L${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ")+` L${x(vals.length-1)},${H-pb} Z`;
+  s+=`<defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${G}" stop-opacity=".38"/><stop offset="1" stop-color="${G}" stop-opacity="0"/></linearGradient></defs>`;
+  s+=`<path d="${area}" fill="url(#lg)" opacity=".55"/>`;
+  s+=`<polyline points="${vals.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}" fill="none" stroke="${G}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  vals.forEach((v,i)=>{
+    const c=best.includes(i)?GR:(worst.includes(i)?RD:G);
+    const show=best.includes(i)||worst.includes(i);
+    s+=`<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="${show?8:5}" fill="${c}" stroke="${NB}" stroke-width="2.5"/>`;
+    s+=`<text x="${x(i).toFixed(1)}" y="${(y(v)-18).toFixed(1)}" fill="${c}" font-size="22" font-weight="bold" text-anchor="middle">${v}</text>`;
+    s+=`<text x="${x(i).toFixed(1)}" y="${H-12}" fill="rgba(245,240,230,.6)" font-size="20" text-anchor="middle">${i+1}月</text>`;
+  });
+  return s+`</svg>`;
+}
+function heatColor(v){ if(v>=88)return "#2FBF7F"; if(v>=82)return "#8FCB8A"; if(v>=78)return "#C9A94E"; if(v>=72)return "#D98C5F"; return "#D9646F" }
+function lifeSVG(D){
+  const L=D.life, W=1000,H=360,pl=48,pr=26,pt_=34,pb=46;
+  const n=L.scores.length;
+  const x=i=>pl+(W-pl-pr)*i/(n-1);
+  const y=v=>pt_+(100-v)/(100-55)*(H-pt_-pb);
+  const idx27=2027-L.from;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;
+  [60,70,80,90,100].forEach(g=>{
+    s+=`<line x1="${pl}" y1="${y(g).toFixed(1)}" x2="${W-pr}" y2="${y(g).toFixed(1)}" stroke="rgba(214,184,117,.14)" stroke-width="1"/>`;
+    s+=`<text x="${pl-8}" y="${(y(g)+5).toFixed(1)}" fill="rgba(245,240,230,.45)" font-size="18" text-anchor="end">${g}</text>`;
+  });
+  if(idx27>=0&&idx27<n) s+=`<rect x="${(x(idx27)-16).toFixed(1)}" y="${pt_-6}" width="32" height="${H-pt_-pb+12}" fill="rgba(214,184,117,.12)"/>`;
+  if(idx27>=0&&idx27<n){
+    const past=L.scores.slice(0,idx27+1).map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+    const fut=L.scores.slice(idx27).map((v,i)=>`${x(i+idx27).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+    s+=`<polyline points="${past}" fill="none" stroke="${G}" stroke-width="3.6" stroke-linejoin="round"/>`;
+    s+=`<polyline points="${fut}" fill="none" stroke="${GR}" stroke-width="3.6" stroke-linejoin="round" stroke-dasharray="10 8"/>`;
+    s+=`<circle cx="${x(idx27).toFixed(1)}" cy="${y(L.scores[idx27]).toFixed(1)}" r="10" fill="${G}" stroke="${NB}" stroke-width="3"/>`;
+  }else{
+    s+=`<polyline points="${L.scores.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}" fill="none" stroke="${G}" stroke-width="3.6"/>`;
+  }
+  const step=Math.max(2,Math.ceil(n/13));   // 年数多时自动稀疏，避免年份标签重叠
+  L.scores.forEach((v,i)=>{const yr=L.from+i; if(i%step===0 || (i===n-1 && (n-1)%step>=Math.ceil(step*0.6))) s+=`<text x="${x(i).toFixed(1)}" y="${H-14}" fill="rgba(245,240,230,.55)" font-size="17" text-anchor="middle">${yr}</text>`});
+  L.marks.forEach(([yr,label],k)=>{
+    const i=yr-L.from; if(i<0||i>=n) return;
+    const lx=x(i), ly=y(L.scores[i]);
+    s+=`<circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="6" fill="${NB}" stroke="${G}" stroke-width="2.5"/>`;
+    if(label.indexOf("出生")>=0 && idx27>=0 && idx27<3) return;   // 出生年离 2027 太近，"出生"与"重点年"标签会叠在一起
+    const up=label.indexOf("出生")>=0||label.indexOf("重点")>=0;
+    const ty=up?Math.max(pt_+16,ly-30):Math.min(H-pb-12,ly+40);
+    const anchor=lx<pl+60?"start":(lx>W-pr-60?"end":"middle");
+    s+=`<text x="${lx.toFixed(1)}" y="${ty.toFixed(1)}" fill="${yr===2027?G:'rgba(245,240,230,.78)'}" font-size="19" text-anchor="${anchor}">${esc(label)}</text>`;
+  });
+  return s+`</svg>`;
+}
+
+/* =====================================================================
+   6. 五页渲染
+   ===================================================================== */
+function renderPages(D,B){
+  const P=[];
+  const {year,radar,months,heat}=D;
+  const ownerLine=`${D.owner} · ${D.sex==="保密"?"":D.sex+" · "}${year} 年满 ${B.age2027} 岁`;
+  const lsc=D.life.scores, peakV=Math.max(...lsc), peakY=D.life.from+lsc.indexOf(peakV), pastN=Math.max(0,year-B.y);
+  const curveNote = D.score>=peakV
+    ? `${year} 是这条线上的最高点（${D.score} 分）`
+    : (D.nextTop[0]>D.score
+        ? `${year} 在这条线上是 ${D.score} 分；之后更高的年份是 ${D.nextTop[1]} 年（${D.nextTop[0]} 分）`
+        : `${year} 之后最高的是 ${D.nextTop[1]} 年（${D.nextTop[0]} 分），没有超过 ${year}；整条线最高点在 ${peakY} 年（${peakV} 分）`);
+
+  /* 01 */
+  P.push(`<section class="page p1">
+  <div class="hd"><div><div class="kicker">${year} 年度报告</div><h1>综合概览</h1></div><div class="no">01<small>/ 05</small></div></div>
+  <div class="divider"><i></i></div>
+  <div class="row">
+    <div style="flex:1.15">
+      <div class="kicker" style="letter-spacing:.3em">年度综合评分</div>
+      <div class="score num">${D.score}<small> / 100</small></div>
+      <div class="pill">${esc(D.grade)}</div>
+      <p class="lead">${esc(D.summary)}</p>
+    </div>
+    <div class="glyph" style="flex:.85"><div class="ch">${esc(D.yearChar)}</div><div class="cap">${esc(D.yearCharSub)}</div></div>
+  </div>
+  <div class="sec">八 大 维 度 雷 达</div>
+  <div class="radarwrap">${radarSVG(radar)}
+    <div class="rlist">${radar.map(([k,v])=>`<div><span>${esc(k)}</span><span class="num">${v}</span></div>`).join("")}</div>
+  </div>
+  <div class="sec">年 度 五 关 键 词</div>
+  <div class="chips">${D.keywords.map(k=>`<span class="chip">${esc(k)}</span>`).join("")}</div>
+  <div class="two" style="margin-top:2.2cqw">
+    <div class="box"><div class="t g">年度最大机会</div><p>${esc(D.opp)}</p></div>
+    <div class="box"><div class="t r">年度最大风险</div><p>${esc(D.risk)}</p></div>
+  </div>
+  <div class="foot"><span>${esc(ownerLine)}</span><span>ANNUAL OVERVIEW</span></div>
+</section>`);
+
+  /* 02 */
+  P.push(`<section class="page p2">
+  <div class="hd"><div><div class="kicker">${year} 年度报告</div><h1>每月节奏</h1></div><div class="no">02<small>/ 05</small></div></div>
+  <div class="divider"><i></i></div>
+  <div class="sec" style="margin-top:0">全 年 走 势</div>
+  <div class="legend"><span><i style="background:${G}"></i>综合评分</span><span><i style="background:${GR}"></i>高光月</span><span><i style="background:${RD}"></i>谨慎月</span></div>
+  ${lineSVG(months)}
+  <div class="sec">四 维 热 力 图</div>
+  <div class="heat">
+    <div></div>${months.map((_,i)=>`<div class="idx">${i+1}</div>`).join("")}
+    ${Object.entries(heat).map(([k,arr])=>`<div class="hd0">${esc(k)}</div>`+arr.map(v=>`<div class="cell" style="background:${heatColor(v)}">${v}</div>`).join("")).join("")}
+  </div>
+  <div class="two" style="margin-top:2.2cqw">
+    <div class="box" style="border-color:rgba(61,214,140,.45)"><div class="t g">最适合发力的三个月</div>
+      <p>${D.bestIdx.map(i=>`<b style="color:${GR}">${i+1} 月（${months[i]}）</b> ${esc(D.notes[i])}`).join("；")}。</p></div>
+    <div class="box" style="border-color:rgba(228,100,124,.45)"><div class="t r">最需要收手的三个月</div>
+      <p>${D.worstIdx.map(i=>`<b style="color:${RD}">${i+1} 月（${months[i]}）</b> ${esc(D.notes[i])}`).join("；")}。</p></div>
+  </div>
+  <div class="sec">每 月 提 示</div>
+  <div class="mcards">${months.map((v,i)=>{
+      const hi=D.bestIdx.includes(i), lo=D.worstIdx.includes(i);
+      const c=hi?GR:(lo?RD:"rgba(245,240,230,.75)");
+      return `<div class="mcard ${hi?"hi":(lo?"lo":"")}"><div class="top"><b>${i+1} 月</b><span class="num" style="color:${c}">${v}</span></div><div class="nt">${esc(D.notes[i])}</div></div>`;
+    }).join("")}</div>
+  <div class="foot"><span>${esc(ownerLine)}</span><span>MONTHLY RHYTHM</span></div>
+</section>`);
+
+  /* 03 */
+  P.push(`<section class="page p3">
+  <div class="hd"><div><div class="kicker">${year} 年度报告</div><h1>人生曲线</h1></div><div class="no">03<small>/ 05</small></div></div>
+  <div class="divider"><i></i></div>
+  <div class="legend"><span><i style="background:${G}"></i>已发生（${D.life.from}–${year-1}）</span><span><i style="background:${GR}"></i>未来（${year}–${D.life.to}）</span></div>
+  ${lifeSVG(D)}
+  <div class="two">
+    <div class="box"><div class="t g">已走过的高分年份</div><p>${pastN>=3?D.highYears.map(([v,y])=>`<b style="color:${G}">${y}</b>（${v}分）`).join("　"):"（出生以来不足 3 年，暂不评高低）"}</p></div>
+    <div class="box"><div class="t r">已走过的低分年份</div><p>${pastN>=3?D.lowYears.map(([v,y])=>`<b style="color:${RD}">${y}</b>（${v}分）`).join("　"):"（出生以来不足 3 年，暂不评高低）"}</p></div>
+  </div>
+  <div class="sec">未 来 值 得 关 注 的 年 份</div>
+  <div class="chips"><span class="chip"><b style="color:${G}">${year}</b>　${D.score} 分</span>${D.futTop.map(([v,y])=>`<span class="chip"><b style="color:${G}">${y}</b>　${v} 分</span>`).join("")}</div>
+  <div class="box" style="margin-top:2.2cqw"><div class="t y">怎么读这条线</div>
+    <p>${esc(D.yearCharLine)}。${esc(curveNote)}。曲线由出生信息按固定规则生成，反映的是"节奏感"而非命运——把它当成安排精力先后顺序的参考，而不是结论。</p></div>
+  <div class="foot"><span>${esc(ownerLine)}</span><span>LIFE CURVE</span></div>
+</section>`);
+
+  /* 04 */
+  P.push(`<section class="page p4">
+  <div class="hd"><div><div class="kicker">${year} 年度报告</div><h1>能力画像与方向</h1></div><div class="no">04<small>/ 05</small></div></div>
+  <div class="divider"><i></i></div>
+  <div class="sec" style="margin-top:0">能 力 倾 向</div>
+  ${D.abilities.map(([k,v])=>`<div class="bar"><span class="lb">${esc(k)}</span><span class="tk"><i style="width:${v}%;background:${v>=90?GR:G}"></i></span><span class="vl num">${v}</span></div>`).join("")}
+  <div class="sec">可 能 被 低 估 的 三 项 天 赋</div>
+  ${D.talents.map(([t,d])=>`<div class="tal"><b>${esc(t)}</b><p>${esc(d)}</p></div>`).join("")}
+  <div class="sec">工 作 方 式 适 配 度</div>
+  <div class="modes">${D.modes.map(([k,v])=>`<div class="mode ${v===D.maxMode[1]?"hi":""}"><div class="v num">${v}</div><div class="n">${esc(k)}</div></div>`).join("")}</div>
+  <div class="box" style="margin-top:1.8cqw"><p>${esc(D.conclusion)}</p></div>
+  <div class="cols2" style="margin-top:2cqw">
+    <div><div class="sec" style="color:${GR}">${year} 可 以 开 始</div><ul class="flat g">${D.start.map(s=>`<li><b>+</b><span>${esc(s)}</span></li>`).join("")}</ul></div>
+    <div><div class="sec" style="color:${RD}">${year} 可 以 放 下</div><ul class="flat r">${D.stop.map(s=>`<li><b>−</b><span>${esc(s)}</span></li>`).join("")}</ul></div>
+  </div>
+  <div class="foot"><span>${esc(ownerLine)}</span><span>TALENT &amp; PATH</span></div>
+</section>`);
+
+  /* 05 计算依据 */
+  const wxMax=Math.max(...B.wx,1);
+  const kv=(k,v)=>`<div class="kv"><span>${k}</span><b>${v}</b></div>`;
+  const tstNote=B.hasTime
+    ? `${B.tst}${B.tstShift?` <em>（${B.tstShift>0?"+":"−"}1 天）</em>`:""} <em>（经度 ${B.lonCorr>=0?"+":""}${B.lonCorr} 分，均时差 ${B.eq>=0?"+":""}${B.eq} 分）</em>`
+    : `<em>时辰不详，按正午 12:00 估算</em>`;
+  P.push(`<section class="page p5">
+  <div class="hd"><div><div class="kicker">${year} 年度报告</div><h1>这份报告怎么算的</h1></div><div class="no">05<small>/ 05</small></div></div>
+  <div class="divider"><i></i></div>
+  <div class="sec" style="margin-top:0">输 入</div>
+  ${kv("称呼 / 性别", `${esc(D.owner)} · ${D.sex==="保密"?"未填":esc(D.sex)}`)}
+  ${kv("出生（钟表时间）", `${B.y} 年 ${B.m} 月 ${B.d} 日${B.hasTime?` ${pad(B.h)}:${pad(B.mi)}`:"（时辰不详）"}${B.dst?"　<em>夏令时</em>":""}`)}
+  ${B.dst?kv("→ 东八区标准时", `${B.stdMin<0?"前一天 ":""}${pad(Math.floor((((B.stdMin%1440)+1440)%1440)/60))}:${pad(((B.stdMin%1440)+1440)%1440%60)}　<em>（1986–1991 年夏令时钟表快 1 小时，已减 60 分钟）</em>`):""}
+  ${kv("出生地经度", B.cityName==="未填写"?"未填写（按东经 120° 不校正）":`${esc(B.cityName)} · 东经 ${B.lon}°`)}
+  ${kv("真太阳时", tstNote)}
+  <div class="sec">历 法 计 算（可核对）</div>
+  ${kv("生肖 / 年柱（立春为界）", `${B.shengxiao}　${B.yearGZ}年`)}
+  ${kv("月柱（节气为界）", B.monthGZ)}
+  ${kv("日柱", B.dayGZ)}
+  ${kv("时柱", B.hourGZ?B.hourGZ:'<em>时辰不详，未计</em>')}
+  ${kv("日主", `${B.dMain}（日干五行）`)}
+  ${kv("西洋星座（太阳黄经，中气为界）", `${B.sign}`)}
+  ${kv("生命灵数", `${B.lifePath}　<em>${LP_DESC[B.lifePath]?LP_DESC[B.lifePath][0]:""}</em>`)}
+  ${kv("九星本命星（気学）", `${B.kyuseiName}　<em>${KYUSEI_DESC[B.kyusei]}</em>`)}
+  ${kv(`${year} 流年`, `${B.flow2027}年（${B.flowSX}年）· 这一年满 ${B.age2027} 岁`)}
+  <div class="sec">五 行 统 计（${B.hasTime?"四柱 8 字":"年、月、日 6 字"}）</div>
+  ${WXN.map((n,i)=>`<div class="wx"><span>${n}</span><span class="tk"><i style="width:${Math.round(B.wx[i]/wxMax*100)}%;opacity:${0.45+B.wx[i]/wxMax*0.55}"></i></span><b class="num" style="text-align:right">${B.wx[i]}</b></div>`).join("")}
+  <div class="sec">关 于 分 数</div>
+  <p class="disc">① 上面这些（干支四柱、星座、灵数、九星、五行、真太阳时）是<b>真算出来的</b>：节气时刻查 1899–2027 年预计算表（按太阳视黄经算出，并与专业历法库逐项核对，误差 ≤1 分钟），星座以中气为界；所以出生在交节前后 1 分钟内的人，月柱或星座可能差一位。1986–1991 年夏令时已自动换算回东八区标准时；1949 年前中国时区不统一，本工具一律按东八区处理，如填的是当时当地钟表时间请先自行换算。<br>
+  ② 后面的分数、月度曲线、能力条、天赋与清单<b>不是预测</b>：它们由「四柱＋星座＋灵数＋九星＋性别」拼成种子，用固定随机数算法生成——同一个人无论何时何地重新生成，结果完全一样；换个生日结果就完全不同。<br>
+  ③ <b>23:00–01:00 子时出生的人</b>，日柱有「23:00 换日」与「01:00 换日」两种流派，本工具按 23:00 换日；时辰不详时按正午 12:00 估算，若出生当天正好交节或跨 23:00，日柱、月柱或星座可能与实际差一位。<br>④ 所以这份报告正确的用法是：<b>把可核对的部分拿去聊，把生成的部分当成一次自我复盘的提问清单</b>。它不知道你的真实经历，也不该替你做决定。</p>
+  <div class="foot"><span>${esc(ownerLine)}</span><span>METHOD &amp; SOURCES</span></div>
+</section>`);
+
+  return P.join("");
+}
+
+/* =====================================================================
+   7. 交互
+   ===================================================================== */
+const citySel=$("city");
+citySel.innerHTML=`<option value="" data-n="未填写">其他 / 不想填（不校正经度）</option>`
+  +CITY.map(([n,l])=>`<option value="${l}" data-n="${n}">${n}（东经 ${l}°）</option>`).join("");
+
+$("noTime").addEventListener("change",e=>{
+  $("time").disabled=e.target.checked;
+});
+
+function readForm(){
+  const name=($("name").value||"").trim();
+  const sex=(document.querySelector('input[name=sex]:checked')||{}).value||"保密";
+  const dv=$("date").value;
+  const hasTime=!$("noTime").checked;
+  const tv=$("time").value||"12:00";
+  const opt=citySel.options[citySel.selectedIndex];
+  const lon=opt.value===""?120:parseFloat(opt.value);
+  const cityName=opt.dataset.n;
+  if(!dv) return {error:"请先填出生日期（公历）。"};
+  const [y,m,d]=dv.split("-").map(Number);
+  if(y<1900||y>2026) return {error:"出生年份请在 1900–2026 之间。"};
+  const [h,mi]=hasTime?tv.split(":").map(Number):[12,0];
+  return {name,sex,y,m,d,h,mi,hasTime,lon,cityName};
+}
+
+function generate(){
+  const inp=readForm();
+  if(inp.error){ $("err").textContent=inp.error; return; }
+  $("err").textContent="";
+  const B=computeBase(inp); B.cityName=inp.cityName;
+  const D=buildReport(B, inp.name, inp.sex);
+  $("out").innerHTML=renderPages(D,B);
+  $("bar").classList.add("on");
+  $("who").innerHTML=`<b>${esc(inp.name||"命主")}</b> · ${inp.y}-${pad(inp.m)}-${pad(inp.d)} · ${inp.hasTime?pad(inp.h)+":"+pad(inp.mi):"时辰不详"} · ${esc(inp.cityName)}`;
+  window.__B=B; window.__D=D;
+  $("bar").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+$("form").addEventListener("submit",e=>{e.preventDefault();generate()});
+$("printBtn").addEventListener("click",()=>window.print());
+$("againBtn").addEventListener("click",()=>{ $("form").scrollIntoView({behavior:"smooth",block:"center"}); $("date").focus(); });
+
+/* 通过 URL 参数直接生成（方便分享/自测）：?name=小林&sex=女&date=2002-08-15&time=09:30&city=上海 */
+(function auto(){
+  const q=new URLSearchParams(location.search);
+  if(!q.get("date")) return;
+  if(q.get("name")) $("name").value=q.get("name");
+  const sx=q.get("sex"); if(sx){const r=document.querySelector(`input[name=sex][value="${sx}"]`); if(r) r.checked=true}
+  $("date").value=q.get("date");
+  if(q.get("time")) $("time").value=q.get("time");
+  if(q.get("notime")){ $("noTime").checked=true; $("time").disabled=true; }
+  const c=q.get("city"); if(c){ for(const o of citySel.options){ if(o.dataset.n===c){ citySel.value=o.value; break; } } }
+  generate();
+})();
+</script>
+</body>
+</html>
