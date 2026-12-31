@@ -6,67 +6,132 @@
 <title>2027 年度报告生成器</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  :root{--g:#E5C48A;--g2:#B89353;--iv:#F7F2E8;--bg:#070B18;--card:#111B33;--line:rgba(229,196,138,.22);--mute:#A3B2CC;--gr:#78D6B0;--rd:#EA8C9B}
+  :root{--g:#E5C48A;--g2:#B89353;--iv:#F7F2E8;--bg:#071523;--card:#0E2236;--line:rgba(110,205,240,.30);--mute:#9BB6CA;--cy:#7FE3F7;--gr:#78D6B0;--rd:#EA8C9B}
   html{background:var(--bg)}
   body{min-height:100vh;background:
-      radial-gradient(ellipse 70% 28% at 50% -8%,rgba(229,196,138,.10),transparent 70%),
-      radial-gradient(ellipse 55% 36% at 88% 100%,rgba(58,88,172,.12),transparent 70%),
-      var(--bg);
+      radial-gradient(ellipse 62% 40% at 50% -10%,rgba(52,142,190,.24),transparent 70%),
+      radial-gradient(ellipse 46% 34% at 92% 88%,rgba(34,110,160,.18),transparent 70%),
+      radial-gradient(circle,rgba(190,235,255,.13) 0 1px,transparent 1.4px) 0 0/38px 38px,
+      repeating-linear-gradient(132deg,transparent 0 68px,rgba(127,227,247,.028) 68px 69px,transparent 69px 150px),
+      linear-gradient(180deg,#081927 0%,#071523 55%,#06111D 100%);
     color:var(--iv);font-family:"Songti SC","STSong","SimSun","Noto Serif SC","Microsoft YaHei",serif;
-    display:flex;flex-direction:column;align-items:center;gap:20px;padding:32px 12px 72px}
+    display:flex;flex-direction:column;align-items:center;gap:16px;padding:0 12px 64px}
   .sans{font-family:system-ui,"Microsoft YaHei",sans-serif}
 
-  /* ---------- 头部 ---------- */
-  .hero{width:min(720px,96vw);text-align:center;padding:20px 0 6px;position:relative}
-  .hero .wm{position:absolute;left:50%;top:-58px;transform:translateX(-50%);font-family:Georgia,"Times New Roman",serif;font-size:150px;font-weight:700;letter-spacing:.12em;line-height:1;color:transparent;-webkit-text-stroke:1px rgba(229,196,138,.10);pointer-events:none;user-select:none;white-space:nowrap}
-  .hero .eb{position:relative;display:inline-block;font-family:system-ui,sans-serif;font-size:10.5px;font-weight:600;letter-spacing:.34em;color:var(--g);padding:6px 16px;border:1px solid rgba(229,196,138,.28);border-radius:999px;background:rgba(229,196,138,.06);margin-bottom:16px}
-  .hero h1{position:relative;font-size:36px;letter-spacing:.08em;line-height:1.2;text-shadow:0 4px 26px rgba(0,0,0,.45)}
-  .hero p{position:relative;margin-top:13px;font-family:system-ui,sans-serif;font-size:13px;line-height:1.8;color:var(--mute)}
-  .hero p b{color:var(--g);font-weight:600}
-  .hero .badges{position:relative;display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:16px}
-  .hero .badges span{font-family:system-ui,sans-serif;font-size:11px;letter-spacing:.06em;color:#9EB0CE;border:1px solid rgba(229,196,138,.16);background:rgba(255,255,255,.028);border-radius:999px;padding:5px 13px}
+  /* ---------- 顶栏与三 Tab ---------- */
+  .topbar{width:min(1040px,96vw);height:46px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(127,227,247,.14);font-family:system-ui,sans-serif;font-size:12px;color:#7FA2B8;letter-spacing:.14em}
+  .topbar .bk{display:flex;align-items:center;gap:6px}
+  .topbar .tt{color:#D8EDF7;font-family:"Songti SC","STSong","SimSun",serif;font-size:18px;letter-spacing:.28em}
+  .topbar .rt{font-size:10.5px;letter-spacing:.12em;color:#64879E}
+  .tabs{width:min(1040px,96vw);display:flex;justify-content:center;gap:56px;padding:16px 0 4px}
+  .tabs button{background:none;border:0;cursor:pointer;display:flex;align-items:center;gap:8px;font-family:"Songti SC","STSong","SimSun",serif;font-size:19px;letter-spacing:.18em;color:#9AB8CC;padding:8px 4px;position:relative;transition:.2s}
+  .tabs button i{font-style:normal;font-size:15px;color:#739EB6}
+  .tabs button:hover{color:#D7F1FA}
+  .tabs button.on{color:var(--cy);text-shadow:0 0 18px rgba(127,227,247,.55)}
+  .tabs button.on i{color:var(--cy)}
+  .tabs button.on::after{content:"";position:absolute;left:10%;right:10%;bottom:0;height:2px;background:var(--cy);box-shadow:0 0 12px var(--cy);border-radius:2px}
 
-  /* ---------- 表单 ---------- */
-  .card{width:min(720px,96vw);background:linear-gradient(180deg,rgba(20,31,56,.96),rgba(12,20,38,.96));border:1px solid rgba(229,196,138,.22);border-radius:16px;padding:24px 24px 20px;box-shadow:0 26px 70px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.06);position:relative;overflow:hidden}
-  .card::before{content:"";position:absolute;left:8%;right:8%;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--g),transparent);opacity:.85}
-  .card .ctitle{display:flex;align-items:center;gap:12px;margin-bottom:18px;font-family:system-ui,sans-serif;font-size:11px;letter-spacing:.24em;color:var(--g)}
-  .card .ctitle::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(229,196,138,.32),transparent)}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px}
-  .cityrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .field{display:flex;flex-direction:column;gap:8px}
-  .field.wide{grid-column:1 / -1}
-  .field>label{font-family:system-ui,sans-serif;font-size:12px;letter-spacing:.08em;color:#C7D3E6}
-  .field>label em{font-style:normal;color:#7789A8;font-size:11px;letter-spacing:0;margin-left:4px}
-  input[type=text],input[type=date],input[type=time],select{width:100%;background:#0B1429;border:1px solid #2A3B60;color:var(--iv);border-radius:10px;padding:11px 13px;font-size:15px;font-family:system-ui,sans-serif;color-scheme:dark;transition:border-color .18s,box-shadow .18s,background .18s}
-  input:hover,select:hover{border-color:#3C5180}
-  input:focus,select:focus{outline:none;border-color:var(--g);background:#0D1832;box-shadow:0 0 0 3px rgba(229,196,138,.13)}
+  /* ---------- 胶囊输入台 ---------- */
+  .console{width:min(880px,96vw);border:1px solid rgba(127,227,247,.34);border-radius:16px;padding:13px 16px;background:linear-gradient(180deg,rgba(22,49,72,.88),rgba(10,27,43,.94));box-shadow:0 18px 48px rgba(0,0,0,.45),inset 0 0 26px rgba(95,195,235,.10),inset 0 1px 0 rgba(180,235,255,.14);backdrop-filter:blur(8px)}
+  .crow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .crow+.crow{margin-top:10px}
+  .crow .clab{font-family:system-ui,sans-serif;font-size:13.5px;color:#D7E9F4;letter-spacing:.06em;flex:none;white-space:nowrap}
+  .crow .clab em{font-style:normal;font-size:11.5px;color:#7DA0B8;margin-left:4px}
+  input[type=text],input[type=date],input[type=time],select{background:#0A1B2C;border:1px solid rgba(110,195,232,.30);color:#EAF5FC;border-radius:9px;padding:9px 11px;font-size:14px;font-family:system-ui,sans-serif;color-scheme:dark;transition:border-color .18s,box-shadow .18s,background .18s}
+  input[type=date],input[type=time]{flex:1;min-width:132px}
+  input:hover,select:hover{border-color:rgba(127,227,247,.55)}
+  input:focus,select:focus{outline:none;border-color:var(--cy);background:#0C2136;box-shadow:0 0 0 2px rgba(127,227,247,.14),inset 0 0 12px rgba(127,227,247,.08)}
   input:disabled{opacity:.35}
-  .seg{display:flex;gap:8px}
-  .seg label{flex:1;position:relative;cursor:pointer}
+  #name{width:110px;flex:none}
+  #prov,#city{flex:1;min-width:112px}
+  .seg{display:flex;gap:6px;flex:none}
+  .seg label{position:relative;cursor:pointer}
   .seg input{position:absolute;opacity:0;inset:0;cursor:pointer}
-  .seg span{display:block;text-align:center;padding:11px 0;border:1px solid #2A3B60;border-radius:10px;font-family:system-ui,sans-serif;font-size:14px;color:var(--mute);background:#0B1429;transition:.18s}
-  .seg label:hover span{border-color:#3C5180;color:var(--iv)}
-  .seg input:checked+span{border-color:var(--g);color:var(--g);background:rgba(229,196,138,.11);box-shadow:inset 0 0 18px rgba(229,196,138,.07)}
-  .chk{display:flex;align-items:center;gap:8px;font-family:system-ui,sans-serif;font-size:12.5px;color:var(--mute);cursor:pointer;user-select:none}
-  .chk input{width:16px;height:16px;accent-color:#E5C48A}
-  .btn{width:100%;margin-top:20px;padding:15px;border:0;border-radius:11px;background:linear-gradient(135deg,#F1DBA8 0%,#D4AE6B 55%,#B98F4D 100%);color:#1C1608;font-family:system-ui,"Microsoft YaHei",sans-serif;font-size:15.5px;font-weight:800;letter-spacing:.18em;cursor:pointer;box-shadow:0 10px 28px rgba(229,196,138,.18),inset 0 1px 0 rgba(255,255,255,.45);transition:transform .15s,filter .15s,box-shadow .15s}
-  .btn:hover{filter:brightness(1.06);box-shadow:0 14px 34px rgba(229,196,138,.28)}
+  .seg span{display:block;min-width:44px;text-align:center;padding:9px 10px;border:1px solid rgba(110,195,232,.30);border-radius:8px;font-family:system-ui,sans-serif;font-size:13.5px;color:#9BB6CA;background:#0A1B2C;transition:.18s}
+  .seg input:checked+span{border-color:var(--cy);color:var(--cy);background:rgba(127,227,247,.13);box-shadow:0 0 14px rgba(127,227,247,.22),inset 0 0 12px rgba(127,227,247,.12)}
+  .chk{display:flex;align-items:center;gap:6px;font-family:system-ui,sans-serif;font-size:12px;color:#8EACC0;cursor:pointer;user-select:none;white-space:nowrap}
+  .chk input{width:14px;height:14px;accent-color:#7FE3F7}
+  .btn{margin-left:auto;border:1px solid rgba(140,230,252,.75);border-radius:9px;padding:10px 20px;background:linear-gradient(180deg,rgba(33,88,122,.92),rgba(17,51,78,.96));color:#ECFAFF;font-family:"Songti SC","STSong","SimSun",serif;font-size:15px;font-weight:700;letter-spacing:.14em;cursor:pointer;white-space:nowrap;box-shadow:0 0 18px rgba(95,205,245,.22),inset 0 1px 0 rgba(210,245,255,.28);transition:.18s}
+  .btn:hover{background:linear-gradient(180deg,rgba(43,110,150,.96),rgba(22,66,98,.98));box-shadow:0 0 26px rgba(127,227,247,.42),inset 0 1px 0 rgba(220,250,255,.35)}
   .btn:active{transform:translateY(1px)}
-  .err{margin-top:10px;font-family:system-ui,sans-serif;font-size:13px;color:var(--rd);min-height:18px}
-  .fine{margin-top:10px;font-family:system-ui,sans-serif;font-size:11.5px;line-height:1.75;color:#7789A8}
+  .btn b{font-style:normal;margin-right:5px;color:var(--cy)}
+  .err{width:min(880px,96vw);font-family:system-ui,sans-serif;font-size:12.5px;color:var(--rd);min-height:16px;margin-top:-8px}
+  .hint{width:min(1040px,96vw);text-align:center;font-family:system-ui,sans-serif;font-size:11.5px;letter-spacing:.06em;color:#D7B877;margin-top:-2px}
+  .subbtn{width:min(560px,92vw);text-align:center;font-family:system-ui,sans-serif;font-size:12.5px;letter-spacing:.16em;color:#9DBACC;border:1px solid rgba(110,195,232,.26);border-radius:9px;padding:11px 16px;background:rgba(16,39,60,.42)}
 
   /* ---------- 工具条 ---------- */
-  .tbar{width:min(720px,96vw);display:none;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:9;background:rgba(11,18,38,.90);backdrop-filter:blur(10px);border:1px solid rgba(229,196,138,.24);border-radius:12px;padding:9px 10px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .tbar{width:min(1040px,96vw);display:none;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:9;background:rgba(8,24,38,.92);backdrop-filter:blur(10px);border:1px solid rgba(127,227,247,.24);border-radius:12px;padding:9px 12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
   .tbar.on{display:flex}
   .tbar .who{font-family:system-ui,sans-serif;font-size:12.5px;color:var(--mute);padding-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .tbar .who b{color:var(--iv);font-weight:600}
+  .tbar .who b{color:#EAF5FC;font-weight:600}
   .tbar .acts{display:flex;gap:8px;flex:none}
-  .tbar button{background:#0E1932;border:1px solid #2A3B60;color:var(--iv);border-radius:9px;padding:8px 14px;font-family:system-ui,sans-serif;font-size:12.5px;cursor:pointer;transition:.15s}
-  .tbar button:hover{border-color:var(--g);color:var(--g)}
-  .tbar button.primary{background:linear-gradient(135deg,#EFD8A3,#D0AA66);border-color:#E5C48A;color:#1C1608;font-weight:700}
+  .tbar button{background:#0D2438;border:1px solid rgba(110,195,232,.30);color:#EAF5FC;border-radius:9px;padding:8px 14px;font-family:system-ui,sans-serif;font-size:12.5px;cursor:pointer;transition:.15s}
+  .tbar button:hover{border-color:var(--cy);color:var(--cy)}
+  .tbar button.primary{background:linear-gradient(180deg,#237299,#144563);border-color:rgba(127,227,247,.6);color:#F0FBFF;font-weight:700}
+
+  /* ---------- 十二宫盘面（主视图） ---------- */
+  #dash{width:min(1040px,96vw);display:block}
+  .dash-head{display:flex;align-items:baseline;justify-content:space-between;margin:6px 0 14px;border-bottom:1px solid rgba(127,227,247,.14);padding-bottom:10px;font-family:system-ui,sans-serif}
+  .dash-head .l{display:flex;align-items:center;gap:9px;font-size:14px;color:#D7ECF7;letter-spacing:.16em}
+  .dash-head .l::before{content:"◇";color:var(--cy);font-size:16px}
+  .dash-head .r{font-size:11.5px;color:#7CA0B6;letter-spacing:.08em}
+  .dash-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;align-items:stretch}
+  .chart-area{position:relative;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,minmax(96px,1fr));gap:9px}
+  .palace{position:relative;border:1px solid rgba(110,195,232,.28);border-radius:11px;padding:17px 6px 8px;text-align:center;cursor:pointer;overflow:hidden;
+    background:linear-gradient(180deg,rgba(20,48,72,.84),rgba(10,28,45,.92));box-shadow:inset 0 1px 0 rgba(190,235,255,.08),0 6px 18px rgba(0,0,0,.22);transition:border-color .18s,box-shadow .18s,transform .18s}
+  .palace:hover{border-color:rgba(127,227,247,.72);transform:translateY(-1px)}
+  .palace.on{border-color:var(--cy);box-shadow:0 0 22px rgba(127,227,247,.38),inset 0 0 20px rgba(127,227,247,.14);background:linear-gradient(180deg,rgba(31,76,108,.92),rgba(15,42,65,.96))}
+  .palace .pn{font-size:17px;font-weight:700;letter-spacing:.14em;color:#E8F5FC;line-height:1.3}
+  .palace.on .pn{color:#FFFFFF;text-shadow:0 0 12px rgba(127,227,247,.6)}
+  .palace .pv{font-family:system-ui,sans-serif;font-size:12px;color:#C6DDEC;margin-top:4px;line-height:1.45}
+  .palace .pv b{font-size:15px;color:var(--cy);font-weight:700}
+  .palace .pg{font-family:system-ui,sans-serif;font-size:11px;color:#83A9BF;letter-spacing:.1em;margin-top:3px}
+  .palace .tag{position:absolute;right:5px;top:5px;font-family:system-ui,sans-serif;font-size:9.5px;letter-spacing:.04em;padding:1px 5px;border-radius:3px;color:#FFF3EE;background:linear-gradient(135deg,#E07B5C,#C4574A);box-shadow:0 0 8px rgba(224,123,92,.35)}
+  .palace .tag.lo{background:linear-gradient(135deg,#6C89B8,#4C6690);box-shadow:0 0 8px rgba(108,137,184,.3)}
+  .wheel{position:absolute;left:25%;top:25%;width:50%;height:50%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;
+    background:radial-gradient(circle,rgba(12,36,56,.96) 0%,rgba(8,24,40,.94) 62%,rgba(8,24,40,.0) 72%);
+    box-shadow:0 0 34px rgba(0,0,0,.55)}
+  .wheel svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .wheel .wc{position:relative;z-index:1;text-align:center;width:56%;height:56%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(7,22,36,.90) 0%,rgba(7,22,36,.58) 72%,transparent 100%)}
+  .wheel .wc .top{font-family:system-ui,sans-serif;font-size:9px;letter-spacing:.08em;color:#8FB6CC}
+  .wheel .wc .big{font-size:27px;font-weight:700;letter-spacing:.04em;color:#E9F7FF;text-shadow:0 0 22px rgba(127,227,247,.45);line-height:1.2;margin:2px 0}
+  .wheel .wc .sub{font-family:system-ui,sans-serif;font-size:8px;letter-spacing:.02em;color:var(--g);white-space:nowrap}
+  .wheel .wc .sub2{font-family:system-ui,sans-serif;font-size:8px;letter-spacing:.04em;color:#7DA8C0;margin-top:2px}
+  .pchips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 12px}
+  .pchips span{font-family:system-ui,sans-serif;font-size:11.5px;letter-spacing:.06em;color:#D9EEF8;border:1px solid rgba(127,227,247,.28);border-radius:999px;padding:4px 12px;background:rgba(127,227,247,.06)}
+  .ptwo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+  .pbox{border:1px solid rgba(110,195,232,.22);border-radius:9px;padding:11px 14px;background:rgba(255,255,255,.025);font-family:system-ui,sans-serif;font-size:12px;line-height:1.85;color:#C5DCE9}
+  .pbox b{display:block;font-size:11.5px;letter-spacing:.14em;margin-bottom:4px}
+  .pbox.g b{color:var(--gr)}.pbox.r b{color:var(--rd)}
+  .readout{border:1px solid rgba(110,195,232,.28);border-radius:13px;padding:18px 20px;background:linear-gradient(180deg,rgba(18,43,65,.86),rgba(9,25,41,.94));box-shadow:inset 0 1px 0 rgba(190,235,255,.08),0 12px 34px rgba(0,0,0,.28);display:flex;flex-direction:column}
+  .readout .rh{display:flex;align-items:center;justify-content:space-between;font-family:system-ui,sans-serif;font-size:13px;color:#D8EDF8;letter-spacing:.12em}
+  .readout .rh::before{content:"◇";color:var(--cy);margin-right:6px;font-size:15px}
+  .readout .rh span{flex:1}
+  .readout .rh em{font-style:normal;font-size:11px;color:#7FA4BA;letter-spacing:.06em}
+  .readout h2{font-size:40px;letter-spacing:.08em;margin:14px 0 4px;color:#F0F9FF;text-shadow:0 0 20px rgba(127,227,247,.22)}
+  .readout .meta{font-family:system-ui,sans-serif;font-size:11.5px;color:#8FB4C8;letter-spacing:.12em;margin-bottom:16px}
+  .readout .body{font-family:system-ui,"Microsoft YaHei",sans-serif;font-size:13.5px;line-height:2;color:#D4E7F2;flex:1}
+  .readout .body p+p{margin-top:10px}
+  .readout .body b{color:var(--cy);font-weight:600}
+  .readout .body .gi{color:var(--g);font-weight:600}
+  .readout .toggle{margin-top:16px;width:100%;text-align:left;background:none;border:0;border-top:1px solid rgba(127,227,247,.16);padding:12px 0 0;font-family:system-ui,sans-serif;font-size:12px;letter-spacing:.1em;color:#9FC4D8;cursor:pointer}
+  .readout .toggle:hover{color:var(--cy)}
+  .readout .more{display:none;margin-top:10px;font-family:system-ui,sans-serif;font-size:12px;line-height:1.9;color:#A7C4D6}
+  .readout .more.open{display:block}
+  .panel{border:1px solid rgba(110,195,232,.26);border-radius:13px;padding:18px 22px;margin-top:16px;background:linear-gradient(180deg,rgba(18,43,65,.80),rgba(9,25,41,.92));box-shadow:inset 0 1px 0 rgba(190,235,255,.07)}
+  .panel h3{font-size:18px;letter-spacing:.14em;color:#E8F5FC;margin-bottom:10px;font-weight:700}
+  .panel p{font-family:system-ui,"Microsoft YaHei",sans-serif;font-size:13px;line-height:1.95;color:#C5DCE9}
+  .panel p b{color:var(--g);font-weight:600}
+  .panel .toggle{margin-top:12px;width:100%;text-align:left;background:none;border:0;border-top:1px solid rgba(127,227,247,.14);padding:11px 0 0;font-family:system-ui,sans-serif;font-size:12px;letter-spacing:.1em;color:#9FC4D8;cursor:pointer}
+  .panel .toggle:hover{color:var(--cy)}
+  .panel .more{display:none;margin-top:10px;font-family:system-ui,sans-serif;font-size:12px;line-height:1.9;color:#A7C4D6}
+  .panel .more.open{display:block}
+  .fine{width:min(1040px,96vw);font-family:system-ui,sans-serif;font-size:11px;line-height:1.8;color:#6E91A8;text-align:center}
 
   /* ---------- 海报（星夜鎏金版） ---------- */
-  #out{width:min(720px,96vw);display:flex;flex-direction:column;gap:26px}
+  #out{width:min(720px,96vw);display:none;flex-direction:column;gap:26px}
+  #out.on{display:flex}
+  #out.method .page:not(.p5){display:none}
   .page{width:100%;container-type:inline-size;position:relative;overflow:hidden;color:#F7F2E8;
     background:
       radial-gradient(ellipse 65% 28% at 82% 0%,rgba(229,196,138,.14),transparent 65%),
@@ -180,65 +245,75 @@
   @media print{
     *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
     body{background:#091228;padding:0;gap:0;display:block}
-    .hero,.card,.tbar,.fine{display:none!important}
-    #out{width:100%;gap:0;display:block}
+    .topbar,.tabs,.console,.err,.hint,.subbtn,.tbar,#dash,.fine{display:none!important}
+    #out{width:100%;gap:0;display:block!important}
     .page{width:100%;border-radius:0;border:0;box-shadow:none;page-break-after:always;break-after:page;page-break-inside:avoid;break-inside:avoid;min-height:100vh}
     .page:last-child{page-break-after:auto;break-after:auto}
   }
+  @media (max-width:760px){
+    .tabs{gap:22px}
+    .tabs button{font-size:16px}
+    .dash-grid{grid-template-columns:1fr}
+    .console{padding:12px}
+    .crow .clab{font-size:12px}
+    .btn{padding:9px 14px;font-size:14px}
+  }
   @media (max-width:560px){
-    .grid{grid-template-columns:1fr}
-    .hero h1{font-size:27px}
-    .hero .wm{font-size:76px;top:-14px}
-    .card{padding:20px 16px 18px}
+    .topbar .rt{display:none}
+    .crow{gap:7px}
+    input[type=date],input[type=time]{min-width:110px}
+    #prov,#city{min-width:0;flex:1 1 100%}
+    .dash-head{flex-direction:column;gap:5px}
+    .dash-head .l{white-space:nowrap}
+    .dash-head .r{font-size:10.5px;line-height:1.6}
+    .chart-area{grid-template-rows:repeat(4,minmax(84px,1fr));gap:6px}
+    .palace .pn{font-size:14px}
+    .palace .pv{font-size:10.5px}
+    .palace .pg{font-size:9.5px}
+    .wheel .wc .big{font-size:24px}
+    .readout h2{font-size:32px}
+    .ptwo{grid-template-columns:1fr}
   }
 </style>
 </head>
 <body>
 
-<header class="hero">
-  <div class="wm" aria-hidden="true">2027</div>
-  <div class="eb">2027 ANNUAL REPORT · GENERATOR</div>
-  <h1>2027 年度报告生成器</h1>
-  <p>填 6 项信息，现场生成 5 页海报。<b>全部在你的浏览器里算完：不联网、不上传、不保存</b>，关掉页面什么都不留。</p>
-  <div class="badges"><span>✦ 纯本地计算</span><span>✦ 不联网不上传</span><span>✦ 5 页可打印</span></div>
-</header>
+<div class="topbar">
+  <div class="bk">‹ 2027 年度报告</div>
+  <div class="tt">星 盘 台</div>
+  <div class="rt">本机日期 2027 · 纯本地计算</div>
+</div>
 
-<form class="card" id="form" autocomplete="off" novalidate>
-  <div class="ctitle">填 写 信 息 · 仅 在 本 机 计 算</div>
-  <div class="grid">
-    <div class="field">
-      <label for="name">姓名 <em>只印在封面上，不参与计算</em></label>
-      <input type="text" id="name" maxlength="16" placeholder="例如：小林">
+<nav class="tabs" id="tabs">
+  <button type="button" data-tab="dash" class="on"><i>✧</i>十二宫盘面</button>
+  <button type="button" data-tab="poster"><i>▦</i>五页海报</button>
+  <button type="button" data-tab="method"><i>◈</i>计算依据</button>
+</nav>
+
+<form class="console" id="form" autocomplete="off" novalidate>
+  <div class="crow">
+    <span class="clab">公历生辰</span>
+    <input type="date" id="date" min="1900-01-01" max="2026-12-31" aria-label="出生日期">
+    <input type="time" id="time" value="12:00" aria-label="出生时间">
+    <div class="seg" id="sexSeg">
+      <label><input type="radio" name="sex" value="男" checked><span>男</span></label>
+      <label><input type="radio" name="sex" value="女"><span>女</span></label>
+      <label><input type="radio" name="sex" value="保密"><span>不填</span></label>
     </div>
-    <div class="field">
-      <label>性别</label>
-      <div class="seg" id="sexSeg">
-        <label><input type="radio" name="sex" value="女" checked><span>女</span></label>
-        <label><input type="radio" name="sex" value="男"><span>男</span></label>
-        <label><input type="radio" name="sex" value="保密"><span>不填</span></label>
-      </div>
-    </div>
-    <div class="field">
-      <label for="date">出生日期 <em>公历</em></label>
-      <input type="date" id="date" min="1900-01-01" max="2026-12-31">
-    </div>
-    <div class="field">
-      <label for="time">出生时间 <em>几点几分</em></label>
-      <input type="time" id="time" value="12:00">
-      <label class="chk" style="margin-top:2px"><input type="checkbox" id="noTime"> 时辰不详（只算到年月日）</label>
-    </div>
-    <div class="field wide">
-      <label>出生地点 <em>先选省、再选市，用来换算真太阳时</em></label>
-      <div class="cityrow">
-        <select id="prov" aria-label="省份"></select>
-        <select id="city" aria-label="城市"></select>
-      </div>
-    </div>
+    <button type="submit" class="btn" id="go"><b>✦</b>立即排盘</button>
   </div>
-  <button type="submit" class="btn" id="go">生 成 我 的 2027 年 度 报 告</button>
-  <div class="err" id="err"></div>
-  <div class="fine">不放心可以先看：本页没有后端、没有统计代码，也不发起任何网络请求。断网后刷新照样能用。</div>
+  <div class="crow">
+    <span class="clab">称呼 <em>不参与计算</em></span>
+    <input type="text" id="name" maxlength="16" placeholder="例如：小林" aria-label="称呼">
+    <span class="clab" style="margin-left:6px">出生地</span>
+    <select id="prov" aria-label="省份"></select>
+    <select id="city" aria-label="城市"></select>
+    <label class="chk"><input type="checkbox" id="noTime"> 时辰不详</label>
+  </div>
 </form>
+<div class="err" id="err"></div>
+<div class="hint">示例盘 · 请核对生辰后排盘 ｜ 北京时间 · 真太阳时 · 节气分界</div>
+<div class="subbtn">纯本地计算 · 不联网不上传 · 可打印 5 页海报</div>
 
 <div class="tbar" id="bar">
   <div class="who" id="who"></div>
@@ -248,6 +323,7 @@
   </div>
 </div>
 
+<div id="dash"></div>
 <div id="out"></div>
 
 <script>
@@ -794,6 +870,134 @@ function renderPages(D,B){
 }
 
 /* =====================================================================
+   6.5 十二宫盘面（主视图）
+   ===================================================================== */
+const PALACE=[
+  ["福德",0],["田宅",1],["官禄",2],["交友",3],
+  ["父母",4],["迁移",5],["命宫",6],["疾厄",7],
+  ["兄弟",8],["夫妻",9],["子女",10],["财帛",11]
+];
+const BRANCH=["寅","卯","辰","巳","午","未","申","酉","戌","亥","子","丑"];
+let __D=null,__B=null,__sel=6;
+
+function wheelSVG(months){
+  const cx=150,cy=150;
+  let s=`<svg viewBox="0 0 300 300" aria-hidden="true">`;
+  [140,124,96,70].forEach((r,i)=>s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(127,227,247,${[.28,.16,.22,.14][i]})" stroke-width="${i===0?1.4:1}" ${i===0?'stroke-dasharray="3 5"':''}/>`);
+  for(let i=0;i<60;i++){
+    const a=i*Math.PI/30, r1=i%5===0?130:135, r2=140;
+    s+=`<line x1="${(cx+Math.cos(a)*r1).toFixed(1)}" y1="${(cy+Math.sin(a)*r1).toFixed(1)}" x2="${(cx+Math.cos(a)*r2).toFixed(1)}" y2="${(cy+Math.sin(a)*r2).toFixed(1)}" stroke="rgba(127,227,247,${i%5===0?.55:.22})" stroke-width="1"/>`;
+  }
+  const pts=months.map((v,i)=>{
+    const a=-Math.PI/2+i*Math.PI/6, r=52+(v-60)/40*62;
+    return [cx+Math.cos(a)*r,cy+Math.sin(a)*r];
+  });
+  pts.forEach(([x,y],i)=>{
+    s+=`<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(127,227,247,.18)" stroke-width="1"/>`;
+    s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i===6?4.5:3.2}" fill="${i===6?'#7FE3F7':'#C9EEFA'}" opacity=".9"/>`;
+  });
+  s+=`<polygon points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(",")).join(" ")}" fill="rgba(127,227,247,.12)" stroke="rgba(127,227,247,.62)" stroke-width="1.6"/>`;
+  return s+`</svg>`;
+}
+
+function dashReadout(D,B,m){
+  const [pn]=PALACE.find(p=>p[1]===m);
+  const v=D.months[m], hi=D.bestIdx.includes(m), lo=D.worstIdx.includes(m);
+  const hk=Object.entries(D.heat).map(([k,arr])=>`${esc(k)} ${arr[m]}`).join("　");
+  const one=hi?"这是全年最适合发力的月份之一。":(lo?"这是全年最需要收手的月份之一。":"节奏平稳，适合按部就班推进。");
+  const body=`<p>${esc(D.notes[m])}。${one}</p>
+    <p class="gi" style="color:#E5C48A;margin:14px 0 4px;font-weight:600">年度主字 · ${esc(D.yearChar)}</p>
+    <p>${esc(D.yearCharLine)}</p>
+    <p style="margin-top:14px">2027 年度综合 <b>${D.score} 分</b>（${esc(D.grade)}）：${esc(D.summary)}</p>`;
+  const more=`真太阳时：${B.hasTime?esc(B.tst):"时辰不详，按正午 12:00 估算"}<br>
+    四柱：${esc(B.yearGZ)}年 · ${esc(B.monthGZ)}月 · ${esc(B.dayGZ)}日${B.hourGZ?" · "+esc(B.hourGZ)+"时":""}<br>
+    星座：${esc(B.sign)}　生命灵数：${B.lifePath}　九星本命星：${esc(B.kyuseiName)}<br>
+    该月四维：${hk}`;
+  return {pn,v,hi,lo,body,more};
+}
+
+function selectPalace(m){
+  __sel=m;
+  document.querySelectorAll(".palace").forEach(el=>el.classList.toggle("on",+el.dataset.m===m));
+  const R=dashReadout(__D,__B,m);
+  $("rTitle").textContent=R.pn;
+  $("rMeta").textContent=`${BRANCH[m]}月 · ${m+1} 月节奏 · ${R.v} 分${R.hi?" · 高光月":(R.lo?" · 谨慎月":"")}`;
+  $("rBody").innerHTML=R.body;
+  $("rMore").innerHTML=R.more;
+  $("rMore").classList.remove("open");
+  $("rToggle").textContent="▸ 展开逐项解释";
+}
+
+function renderDash(D,B){
+  __D=D; __B=B;
+  const P=(n,m)=>{
+    const v=D.months[m], hi=D.bestIdx.includes(m), lo=D.worstIdx.includes(m);
+    return `<div class="palace ${m===6?"on":""}" data-m="${m}" role="button" tabindex="0">
+      <div class="pn">${n}</div>
+      <div class="pv"><b>${v}</b> 分</div>
+      <div class="pg">${BRANCH[m]}月 · ${m+1}月</div>
+      ${hi?'<span class="tag">高光</span>':(lo?'<span class="tag lo">谨慎</span>':'')}
+    </div>`;
+  };
+  const cells=[
+    P("福德",0),P("田宅",1),P("官禄",2),P("交友",3),
+    P("父母",4),'<div style="grid-column:span 2"></div>',P("迁移",5),
+    P("命宫",6),'<div style="grid-column:span 2"></div>',P("疾厄",7),
+    P("兄弟",8),P("夫妻",9),P("子女",10),P("财帛",11)
+  ].join("");
+  const R=dashReadout(D,B,6);
+  const tst=B.hasTime?`${esc(B.tst)}（经度 ${B.lonCorr>=0?"+":""}${B.lonCorr} 分、均时差 ${B.eq>=0?"+":""}${B.eq} 分）`:"时辰不详，按正午 12:00 估算";
+  const wx=WXN.map((n,i)=>`${n} ${B.wx[i]}`).join("　");
+  $("dash").innerHTML=`
+  <div class="dash-head">
+    <div class="l">十二宫盘面</div>
+    <div class="r">点击任一宫位查看当月解读 · 分数与月度提示由出生信息按固定规则生成，不是预测</div>
+  </div>
+  <div class="dash-grid">
+    <div class="chart-area">${cells}
+      <div class="wheel">${wheelSVG(D.months)}
+        <div class="wc"><div class="top">${D.year} · ${esc(D.owner)}</div>
+          <div class="big num">${D.score}<span style="font-size:14px;font-weight:400"> 分</span></div>
+          <div class="sub">${esc(B.shengxiao)}年 · ${esc(B.dMain)}命 · ${esc(B.sign)}</div>
+          <div class="sub2">${B.hasTime?esc(B.tst):"时辰不详"}</div></div>
+      </div>
+    </div>
+    <aside class="readout">
+      <div class="rh"><span>宫位解读</span><em>本命盘</em></div>
+      <h2 id="rTitle">${R.pn}</h2>
+      <div class="meta" id="rMeta">${BRANCH[6]}月 · 7 月节奏 · ${R.v} 分</div>
+      <div class="body" id="rBody">${R.body}</div>
+      <button type="button" class="toggle" id="rToggle">▸ 展开逐项解释</button>
+      <div class="more" id="rMore">${R.more}</div>
+    </aside>
+  </div>
+  <section class="panel">
+    <h3>真太阳时与五行局</h3>
+    <p>出生（钟表时间）：<b>${B.y} 年 ${B.m} 月 ${B.d} 日${B.hasTime?" "+pad(B.h)+":"+pad(B.mi):"（时辰不详）"}${B.dst?"　夏令时已换算":""}</b>　·　出生地：<b>${esc(B.cityName)}</b>　·　真太阳时：<b>${tst}</b>。</p>
+    <p>命宫（7 月）对应 ${BRANCH[6]} 月建；年柱 <b>${esc(B.yearGZ)}</b>（立春为界）、月柱 <b>${esc(B.monthGZ)}</b>（节气为界）、日柱 <b>${esc(B.dayGZ)}</b>、时柱 <b>${B.hourGZ?esc(B.hourGZ):"未计"}</b>，日主 <b>${esc(B.dMain)}</b>。五行统计（${B.hasTime?"四柱八字":"年月日六字"}）：${wx}。</p>
+    <div class="pchips">${D.keywords.map(k=>`<span>${esc(k)}</span>`).join("")}</div>
+    <div class="ptwo">
+      <div class="pbox g"><b>年度最大机会</b>${esc(D.opp)}</div>
+      <div class="pbox r"><b>年度最大风险</b>${esc(D.risk)}</div>
+    </div>
+    <button type="button" class="toggle" id="pToggle">▸ 展开计算依据与说明</button>
+    <div class="more" id="pMore">节气时刻查 1899–2027 年预计算表（按太阳视黄经算出，并与专业历法库逐项核对，误差 ≤1 分钟），星座以中气为界；1986–1991 年中国夏令时已自动换算回东八区标准时；1949 年前中国时区不统一，本工具一律按东八区处理。23:00–01:00 子时出生按 23:00 换日一派。<br>盘面上的「分数 / 高光月 / 谨慎月 / 月度提示」<b>不是预测</b>：由「四柱＋星座＋灵数＋九星＋性别」拼成种子，用固定随机数算法生成，同一输入永远得到同一输出。可核对的只有上一行的历法与天文部分。</div>
+  </section>`;
+  $("dash").addEventListener("click",e=>{
+    const pal=e.target.closest(".palace");
+    if(pal){ selectPalace(+pal.dataset.m); return; }
+    if(e.target.id==="rToggle"){
+      const el=$("rMore"), open=el.classList.toggle("open");
+      $("rToggle").textContent=(open?"▾ 收起逐项解释":"▸ 展开逐项解释");
+    }
+    if(e.target.id==="pToggle"){
+      const el=$("pMore"), open=el.classList.toggle("open");
+      $("pToggle").textContent=(open?"▾ 收起计算依据与说明":"▸ 展开计算依据与说明");
+    }
+  });
+}
+
+/* =====================================================================
    7. 交互
    ===================================================================== */
 const provSel=$("prov"), citySel=$("city");
@@ -847,15 +1051,38 @@ function generate(){
   const B=computeBase(inp); B.cityName=inp.cityName;
   const D=buildReport(B, inp.name, inp.sex);
   $("out").innerHTML=renderPages(D,B);
+  renderDash(D,B);
   $("bar").classList.add("on");
   $("who").innerHTML=`<b>${esc(inp.name||"命主")}</b> · ${inp.y}-${pad(inp.m)}-${pad(inp.d)} · ${inp.hasTime?pad(inp.h)+":"+pad(inp.mi):"时辰不详"} · ${esc(inp.cityName)}`;
   window.__B=B; window.__D=D;
-  $("bar").scrollIntoView({behavior:"smooth",block:"start"});
+  setTab("dash");
+  $("form").scrollIntoView({block:"start"});
 }
+
+let __tab="dash";
+function setTab(t){
+  __tab=t;
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
+  $("dash").style.display=t==="dash"?"block":"none";
+  $("out").classList.toggle("on",t!=="dash");
+  $("out").classList.toggle("method",t==="method");
+  $("bar").classList.toggle("on",t!=="dash");
+  if(t==="dash") $("form").scrollIntoView({block:"start"});
+  else $("out").scrollIntoView({block:"start"});
+}
+$("tabs").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-tab]"); if(!b) return;
+  const t=b.dataset.tab;
+  if(t!=="dash"&&!window.__D){
+    if(!$("date").value){ $("err").textContent="请先填出生日期，再点「立即排盘」。"; return; }
+    generate();
+  }
+  setTab(t);
+});
 
 $("form").addEventListener("submit",e=>{e.preventDefault();generate()});
 $("printBtn").addEventListener("click",()=>window.print());
-$("againBtn").addEventListener("click",()=>{ $("form").scrollIntoView({behavior:"smooth",block:"center"}); $("date").focus(); });
+$("againBtn").addEventListener("click",()=>{ setTab("dash"); $("form").scrollIntoView({behavior:"smooth",block:"center"}); $("date").focus(); });
 
 /* 通过 URL 参数直接生成（方便分享/自测）：?name=小林&sex=女&date=2002-08-15&time=09:30&city=上海 */
 (function auto(){
@@ -877,6 +1104,7 @@ $("againBtn").addEventListener("click",()=>{ $("form").scrollIntoView({behavior:
     if(found){ provSel.value=found[0]; fillCity(found[0],found[1]); }
   }
   generate();
+  const tb=q.get("tab"); if(tb&&["dash","poster","method"].includes(tb)) setTab(tb);
 })();
 </script>
 </body>
