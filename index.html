@@ -131,7 +131,7 @@
   /* ---------- 海报（星夜鎏金版） ---------- */
   #out{width:min(720px,96vw);display:none;flex-direction:column;gap:26px}
   #out.on{display:flex}
-  #out.method .page:not(.p5){display:none}
+  @media screen{#out.method .page:not(.p5){display:none}}
   .page{width:100%;container-type:inline-size;position:relative;overflow:hidden;color:#F7F2E8;
     background:
       radial-gradient(ellipse 65% 28% at 82% 0%,rgba(229,196,138,.14),transparent 65%),
@@ -312,7 +312,7 @@
   </div>
 </form>
 <div class="err" id="err"></div>
-<div class="hint">示例盘 · 请核对生辰后排盘 ｜ 北京时间 · 真太阳时 · 节气分界</div>
+<div class="hint">填好生辰后点「立即排盘」 ｜ 北京时间 · 真太阳时 · 节气分界</div>
 <div class="subbtn">纯本地计算 · 不联网不上传 · 可打印 5 页海报</div>
 
 <div class="tbar" id="bar">
@@ -877,7 +877,8 @@ const PALACE=[
   ["父母",4],["迁移",5],["命宫",6],["疾厄",7],
   ["兄弟",8],["夫妻",9],["子女",10],["财帛",11]
 ];
-const BRANCH=["寅","卯","辰","巳","午","未","申","酉","戌","亥","子","丑"];
+// 2027 年公历 1–12 月 15 日所处节气月建（按当月 15 日取，已与节气表核对）
+const BRANCH=["丑","寅","卯","辰","巳","午","未","申","酉","戌","亥","子"];
 let __D=null,__B=null,__sel=6;
 
 function wheelSVG(months){
@@ -903,16 +904,18 @@ function wheelSVG(months){
 function dashReadout(D,B,m){
   const [pn]=PALACE.find(p=>p[1]===m);
   const v=D.months[m], hi=D.bestIdx.includes(m), lo=D.worstIdx.includes(m);
-  const hk=Object.entries(D.heat).map(([k,arr])=>`${esc(k)} ${arr[m]}`).join("　");
+  const hk=Object.entries(D.heat).map(([k,arr])=>`${esc(k)} <b>${arr[m]}</b>`).join("　");
+  const avg=Math.round(D.months.reduce((a,b)=>a+b,0)/12);
+  const dv=v-avg;
   const one=hi?"这是全年最适合发力的月份之一。":(lo?"这是全年最需要收手的月份之一。":"节奏平稳，适合按部就班推进。");
+  const rel=dv>0?`高于全年月均 ${dv} 分`:(dv<0?`低于全年月均 ${-dv} 分`:"与全年月均持平");
   const body=`<p>${esc(D.notes[m])}。${one}</p>
-    <p class="gi" style="color:#E5C48A;margin:14px 0 4px;font-weight:600">年度主字 · ${esc(D.yearChar)}</p>
-    <p>${esc(D.yearCharLine)}</p>
-    <p style="margin-top:14px">2027 年度综合 <b>${D.score} 分</b>（${esc(D.grade)}）：${esc(D.summary)}</p>`;
+    <p>本月 <b>${v} 分</b>，${rel}（全年月均 ${avg} 分）。</p>
+    <p class="gi" style="color:#E5C48A;margin:14px 0 4px;font-weight:600">本月四维</p>
+    <p>${hk}</p>`;
   const more=`真太阳时：${B.hasTime?esc(B.tst):"时辰不详，按正午 12:00 估算"}<br>
     四柱：${esc(B.yearGZ)}年 · ${esc(B.monthGZ)}月 · ${esc(B.dayGZ)}日${B.hourGZ?" · "+esc(B.hourGZ)+"时":""}<br>
-    星座：${esc(B.sign)}　生命灵数：${B.lifePath}　九星本命星：${esc(B.kyuseiName)}<br>
-    该月四维：${hk}`;
+    星座：${esc(B.sign)}　生命灵数：${B.lifePath}　九星本命星：${esc(B.kyuseiName)}`;
   return {pn,v,hi,lo,body,more};
 }
 
@@ -930,7 +933,8 @@ function selectPalace(m){
 
 function renderDash(D,B){
   __D=D; __B=B;
-  const P=(n,m)=>{
+  const P=m=>{
+    const [n]=PALACE[m];
     const v=D.months[m], hi=D.bestIdx.includes(m), lo=D.worstIdx.includes(m);
     return `<div class="palace ${m===6?"on":""}" data-m="${m}" role="button" tabindex="0">
       <div class="pn">${n}</div>
@@ -939,19 +943,18 @@ function renderDash(D,B){
       ${hi?'<span class="tag">高光</span>':(lo?'<span class="tag lo">谨慎</span>':'')}
     </div>`;
   };
-  const cells=[
-    P("福德",0),P("田宅",1),P("官禄",2),P("交友",3),
-    P("父母",4),'<div style="grid-column:span 2"></div>',P("迁移",5),
-    P("命宫",6),'<div style="grid-column:span 2"></div>',P("疾厄",7),
-    P("兄弟",8),P("夫妻",9),P("子女",10),P("财帛",11)
-  ].join("");
+  const cells=[0,1,2,3,4].map(P).join("")
+    +'<div style="grid-column:span 2"></div>'
+    +[5,6].map(P).join("")
+    +'<div style="grid-column:span 2"></div>'
+    +[7,8,9,10,11].map(P).join("");
   const R=dashReadout(D,B,6);
   const tst=B.hasTime?`${esc(B.tst)}（经度 ${B.lonCorr>=0?"+":""}${B.lonCorr} 分、均时差 ${B.eq>=0?"+":""}${B.eq} 分）`:"时辰不详，按正午 12:00 估算";
   const wx=WXN.map((n,i)=>`${n} ${B.wx[i]}`).join("　");
   $("dash").innerHTML=`
   <div class="dash-head">
     <div class="l">十二宫盘面</div>
-    <div class="r">点击任一宫位查看当月解读 · 分数与月度提示由出生信息按固定规则生成，不是预测</div>
+    <div class="r">宫名仅作版式标签（固定对应 1–12 月，非紫微斗数定宫）· 分数与月度提示由出生信息按固定规则生成，不是预测</div>
   </div>
   <div class="dash-grid">
     <div class="chart-area">${cells}
@@ -965,7 +968,7 @@ function renderDash(D,B){
     <aside class="readout">
       <div class="rh"><span>宫位解读</span><em>本命盘</em></div>
       <h2 id="rTitle">${R.pn}</h2>
-      <div class="meta" id="rMeta">${BRANCH[6]}月 · 7 月节奏 · ${R.v} 分</div>
+      <div class="meta" id="rMeta">${BRANCH[6]}月 · 7 月节奏 · ${R.v} 分${R.hi?" · 高光月":(R.lo?" · 谨慎月":"")}</div>
       <div class="body" id="rBody">${R.body}</div>
       <button type="button" class="toggle" id="rToggle">▸ 展开逐项解释</button>
       <div class="more" id="rMore">${R.more}</div>
@@ -974,28 +977,32 @@ function renderDash(D,B){
   <section class="panel">
     <h3>真太阳时与五行局</h3>
     <p>出生（钟表时间）：<b>${B.y} 年 ${B.m} 月 ${B.d} 日${B.hasTime?" "+pad(B.h)+":"+pad(B.mi):"（时辰不详）"}${B.dst?"　夏令时已换算":""}</b>　·　出生地：<b>${esc(B.cityName)}</b>　·　真太阳时：<b>${tst}</b>。</p>
-    <p>命宫（7 月）对应 ${BRANCH[6]} 月建；年柱 <b>${esc(B.yearGZ)}</b>（立春为界）、月柱 <b>${esc(B.monthGZ)}</b>（节气为界）、日柱 <b>${esc(B.dayGZ)}</b>、时柱 <b>${B.hourGZ?esc(B.hourGZ):"未计"}</b>，日主 <b>${esc(B.dMain)}</b>。五行统计（${B.hasTime?"四柱八字":"年月日六字"}）：${wx}。</p>
+    <p>年柱 <b>${esc(B.yearGZ)}</b>（立春为界）、月柱 <b>${esc(B.monthGZ)}</b>（节气为界）、日柱 <b>${esc(B.dayGZ)}</b>、时柱 <b>${B.hourGZ?esc(B.hourGZ):"未计"}</b>，日主 <b>${esc(B.dMain)}</b>。五行统计（${B.hasTime?"四柱八字":"年月日六字"}）：${wx}。十二宫名称为版式标签，月建按 2027 年各月 15 日所处节气标注（7 月为 ${BRANCH[6]} 月建），不计算紫微斗数星曜。</p>
+    <p>年度主字 <b>${esc(D.yearChar)}</b>：${esc(D.yearCharLine)}　｜　2027 年度综合 <b>${D.score} 分</b>（${esc(D.grade)}）：${esc(D.summary)}</p>
     <div class="pchips">${D.keywords.map(k=>`<span>${esc(k)}</span>`).join("")}</div>
     <div class="ptwo">
       <div class="pbox g"><b>年度最大机会</b>${esc(D.opp)}</div>
       <div class="pbox r"><b>年度最大风险</b>${esc(D.risk)}</div>
     </div>
     <button type="button" class="toggle" id="pToggle">▸ 展开计算依据与说明</button>
-    <div class="more" id="pMore">节气时刻查 1899–2027 年预计算表（按太阳视黄经算出，并与专业历法库逐项核对，误差 ≤1 分钟），星座以中气为界；1986–1991 年中国夏令时已自动换算回东八区标准时；1949 年前中国时区不统一，本工具一律按东八区处理。23:00–01:00 子时出生按 23:00 换日一派。<br>盘面上的「分数 / 高光月 / 谨慎月 / 月度提示」<b>不是预测</b>：由「四柱＋星座＋灵数＋九星＋性别」拼成种子，用固定随机数算法生成，同一输入永远得到同一输出。可核对的只有上一行的历法与天文部分。</div>
+    <div class="more" id="pMore">节气时刻查 1899–2027 年预计算表（按太阳视黄经算出，并与专业历法库逐项核对，误差 ≤1 分钟），星座以中气为界；1986–1991 年中国夏令时已自动换算回东八区标准时；1949 年前中国时区不统一，本工具一律按东八区处理。23:00–01:00 子时出生按 23:00 换日一派。<br>盘面上的「分数 / 高光月 / 谨慎月 / 月度提示」<b>不是预测</b>：由「四柱＋星座＋灵数＋九星＋性别」拼成种子，用固定随机数算法生成，同一输入永远得到同一输出。可核对的只有历法与天文部分；十二宫名仅作版式标签，不代表紫微斗数排盘。</div>
   </section>`;
-  $("dash").addEventListener("click",e=>{
-    const pal=e.target.closest(".palace");
-    if(pal){ selectPalace(+pal.dataset.m); return; }
-    if(e.target.id==="rToggle"){
-      const el=$("rMore"), open=el.classList.toggle("open");
-      $("rToggle").textContent=(open?"▾ 收起逐项解释":"▸ 展开逐项解释");
-    }
-    if(e.target.id==="pToggle"){
-      const el=$("pMore"), open=el.classList.toggle("open");
-      $("pToggle").textContent=(open?"▾ 收起计算依据与说明":"▸ 展开计算依据与说明");
-    }
-  });
 }
+
+$("dash").addEventListener("click",e=>{
+  const pal=e.target.closest(".palace");
+  if(pal){ if(__D) selectPalace(+pal.dataset.m); return; }
+  const btn=e.target.closest("#rToggle,#pToggle");
+  if(!btn) return;
+  const more=$(btn.id==="rToggle"?"rMore":"pMore");
+  const open=more.classList.toggle("open");
+  btn.textContent=(open?"▾ 收起":"▸ 展开")+(btn.id==="rToggle"?"逐项解释":"计算依据与说明");
+});
+$("dash").addEventListener("keydown",e=>{
+  if(e.key!=="Enter"&&e.key!==" ") return;
+  const pal=e.target.closest(".palace");
+  if(pal&&__D){ e.preventDefault(); selectPalace(+pal.dataset.m); }
+});
 
 /* =====================================================================
    7. 交互
@@ -1089,7 +1096,8 @@ $("againBtn").addEventListener("click",()=>{ setTab("dash"); $("form").scrollInt
   const q=new URLSearchParams(location.search);
   if(!q.get("date")) return;
   if(q.get("name")) $("name").value=q.get("name");
-  const sx=q.get("sex"); if(sx){const r=document.querySelector(`input[name=sex][value="${sx}"]`); if(r) r.checked=true}
+  const sx=q.get("sex");
+  if(sx){ for(const r of document.querySelectorAll('input[name=sex]')){ if(r.value===sx){ r.checked=true; break; } } }
   $("date").value=q.get("date");
   if(q.get("time")) $("time").value=q.get("time");
   if(q.get("notime")){ $("noTime").checked=true; $("time").disabled=true; }
