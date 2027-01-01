@@ -78,11 +78,11 @@
   .dash-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;align-items:stretch}
   .chart-area{position:relative;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,minmax(96px,1fr));gap:9px}
   .link-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;overflow:visible}
-  .link-layer line{stroke:rgba(127,227,247,.52);stroke-width:1.3;vector-effect:non-scaling-stroke}
-  .link-layer circle{fill:#BDEEFB;opacity:.85}
-  .link-layer .halo{fill:none;stroke:rgba(127,227,247,.55);stroke-width:1.2;vector-effect:non-scaling-stroke}
-  .link-layer .hot line{stroke:rgba(127,227,247,.92);stroke-width:2;vector-effect:non-scaling-stroke}
-  .link-layer .hot circle{fill:#FFFFFF;opacity:1;filter:drop-shadow(0 0 3px rgba(127,227,247,.9))}
+  .link-layer line{stroke:rgba(196,238,255,.68);stroke-width:1.35;vector-effect:non-scaling-stroke}
+  .link-layer circle{fill:#EAFBFF;opacity:.95}
+  .link-layer .halo{fill:none;stroke:rgba(196,238,255,.55);stroke-width:1.2;vector-effect:non-scaling-stroke}
+  .link-layer .hot line{stroke:rgba(235,252,255,.98);stroke-width:2.1;vector-effect:non-scaling-stroke}
+  .link-layer .hot circle{fill:#FFFFFF;opacity:1;filter:drop-shadow(0 0 4px rgba(160,235,255,.95))}
   .palace{position:relative;z-index:1;border:1px solid rgba(110,195,232,.28);border-radius:11px;padding:17px 6px 8px;text-align:center;cursor:pointer;overflow:hidden;
     background:linear-gradient(180deg,rgba(20,48,72,.84),rgba(10,28,45,.92));box-shadow:inset 0 1px 0 rgba(190,235,255,.08),0 6px 18px rgba(0,0,0,.22);transition:border-color .18s,box-shadow .18s,transform .18s}
   .palace:hover{border-color:rgba(127,227,247,.72);transform:translateY(-1px)}
@@ -94,11 +94,11 @@
   .palace .pg{font-family:system-ui,sans-serif;font-size:11px;color:#83A9BF;letter-spacing:.1em;margin-top:3px}
   .palace .tag{position:absolute;right:5px;top:5px;font-family:system-ui,sans-serif;font-size:9.5px;letter-spacing:.04em;padding:1px 5px;border-radius:3px;color:#FFF3EE;background:linear-gradient(135deg,#E07B5C,#C4574A);box-shadow:0 0 8px rgba(224,123,92,.35)}
   .palace .tag.lo{background:linear-gradient(135deg,#6C89B8,#4C6690);box-shadow:0 0 8px rgba(108,137,184,.3)}
-  .wheel{position:absolute;left:25%;top:25%;width:50%;height:50%;z-index:2;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;
-    background:radial-gradient(circle,rgba(12,36,56,.96) 0%,rgba(8,24,40,.94) 62%,rgba(8,24,40,.0) 72%);
-    box-shadow:0 0 34px rgba(0,0,0,.55)}
+  .wheel{position:absolute;left:25%;top:25%;width:50%;height:50%;z-index:4;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;
+    background:radial-gradient(circle,rgba(10,30,48,.58) 0%,rgba(8,24,40,.42) 62%,rgba(8,24,40,.0) 72%);
+    box-shadow:0 0 34px rgba(0,0,0,.35)}
   .wheel svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-  .wheel .wc{position:relative;z-index:1;text-align:center;width:56%;height:56%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(7,22,36,.90) 0%,rgba(7,22,36,.58) 72%,transparent 100%)}
+  .wheel .wc{position:relative;z-index:1;text-align:center;width:56%;height:56%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(7,22,36,.96) 0%,rgba(7,22,36,.90) 68%,transparent 100%)}
   .wheel .wc .top{font-family:system-ui,sans-serif;font-size:9px;letter-spacing:.08em;color:#8FB6CC}
   .wheel .wc .big{font-size:27px;font-weight:700;letter-spacing:.04em;color:#E9F7FF;text-shadow:0 0 22px rgba(127,227,247,.45);line-height:1.2;margin:2px 0}
   .wheel .wc .sub{font-family:system-ui,sans-serif;font-size:8px;letter-spacing:.02em;color:var(--g);white-space:nowrap}
@@ -900,30 +900,42 @@ function wheelSVG(months){
     return [cx+Math.cos(a)*r,cy+Math.sin(a)*r];
   });
   pts.forEach(([x,y],i)=>{
-    s+=`<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(127,227,247,.18)" stroke-width="1"/>`;
-    s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i===6?4.5:3.2}" fill="${i===6?'#7FE3F7':'#C9EEFA'}" opacity=".9"/>`;
+    s+=`<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(127,227,247,.12)" stroke-width="1"/>`;
   });
-  s+=`<polygon points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(",")).join(" ")}" fill="rgba(127,227,247,.12)" stroke="rgba(127,227,247,.62)" stroke-width="1.6"/>`;
+  s+=`<polygon points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(",")).join(" ")}" fill="rgba(127,227,247,.14)" stroke="rgba(214,246,255,.88)" stroke-width="2"/>`;
+  [[0,4],[2,8],[6,10]].forEach(([a,b])=>{
+    s+=`<line x1="${pts[a][0].toFixed(1)}" y1="${pts[a][1].toFixed(1)}" x2="${pts[b][0].toFixed(1)}" y2="${pts[b][1].toFixed(1)}" stroke="rgba(214,246,255,.34)" stroke-width="1.1"/>`;
+  });
+  pts.forEach(([x,y],i)=>{
+    s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="none" stroke="rgba(214,246,255,.45)" stroke-width="1"/>`;
+    s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i===6?4.8:3.6}" fill="${i===6?'#7FE3F7':'#EAFBFF'}" opacity=".96"/>`;
+  });
   return s+`</svg>`;
 }
 
-// 十二宫格 → 中央星盘的放射连线（纯装饰，不对应紫微星曜关系）
+// 十二宫格之间的交叉连线 + 宫格边缘光点（纯装饰，不对应紫微星曜关系）
 function linkLayerSVG(D,sel){
   const POS=[[125,125],[375,125],[625,125],[875,125],
              [125,375],[875,375],[125,625],[875,625],
              [125,875],[375,875],[625,875],[875,875]];
-  let s=`<svg class="link-layer" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">`;
-  POS.forEach(([cx,cy],m)=>{
-    const dx=500-cx, dy=500-cy, L=Math.hypot(dx,dy), ux=dx/L, uy=dy/L;
+  const edge=(a,b)=>{
+    const [cx,cy]=POS[a],[tx,ty]=POS[b];
+    const dx=tx-cx,dy=ty-cy,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;
     const t=112/Math.max(Math.abs(ux),Math.abs(uy));
-    const sx=cx+ux*t*.92, sy=cy+uy*t*.92;
-    const ex=500-ux*250, ey=500-uy*250;
-    const hi=D.bestIdx.includes(m);
-    s+=`<g data-m="${m}" class="${m===sel?"hot":""}">
-      <line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}"/>
-      <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${hi?5.5:3.4}"/>
-      <circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="${hi?3.8:2.2}"/>`;
-    if(hi) s+=`<circle class="halo" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="11"/>`;
+    return [cx+ux*t*.92,cy+uy*t*.92];
+  };
+  const PAIRS=[[0,11],[1,10],[2,9],[3,8],[4,7],[5,6],[0,5],[6,11]];
+  let s=`<svg class="link-layer" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">`;
+  PAIRS.forEach(([a,b])=>{
+    const [x1,y1]=edge(a,b),[x2,y2]=edge(b,a);
+    const hot=(a===sel||b===sel);
+    s+=`<g data-a="${a}" data-b="${b}" class="${hot?"hot":""}">
+      <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`;
+    [ [a,x1,y1],[b,x2,y2] ].forEach(([m,x,y])=>{
+      const hi=D.bestIdx.includes(m);
+      s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${hi?5.4:4}"/>`;
+      if(hi||hot) s+=`<circle class="halo" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10"/>`;
+    });
     s+=`</g>`;
   });
   return s+`</svg>`;
@@ -950,7 +962,7 @@ function dashReadout(D,B,m){
 function selectPalace(m){
   __sel=m;
   document.querySelectorAll(".palace").forEach(el=>el.classList.toggle("on",+el.dataset.m===m));
-  document.querySelectorAll(".link-layer g[data-m]").forEach(el=>el.classList.toggle("hot",+el.dataset.m===m));
+  document.querySelectorAll(".link-layer g[data-a]").forEach(el=>el.classList.toggle("hot",+el.dataset.a===m||+el.dataset.b===m));
   const R=dashReadout(__D,__B,m);
   $("rTitle").textContent=R.pn;
   $("rMeta").textContent=`${BRANCH[m]}月 · ${m+1} 月节奏 · ${R.v} 分${R.hi?" · 高光月":(R.lo?" · 谨慎月":"")}`;
