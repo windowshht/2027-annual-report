@@ -92,6 +92,11 @@
   .palace .pv{font-family:system-ui,sans-serif;font-size:12px;color:#C6DDEC;margin-top:4px;line-height:1.45}
   .palace .pv b{font-size:15px;color:var(--cy);font-weight:700}
   .palace .pg{font-family:system-ui,sans-serif;font-size:11px;color:#83A9BF;letter-spacing:.1em;margin-top:3px}
+  .palace .pv{display:flex;flex-wrap:wrap;gap:2px 10px;justify-content:center;margin-top:6px;line-height:1.5}
+  .palace .pv .ms{font-size:13px;font-weight:600;color:#EAF5FC;letter-spacing:.05em}
+  .palace .pv .mn{font-size:11px;color:#9EC4DA;letter-spacing:.05em}
+  .palace .mt{display:inline-block;font-style:normal;font-size:9px;color:#FFF3EE;background:linear-gradient(135deg,#E07B5C,#C4574A);border-radius:3px;padding:0 3px;margin-left:3px;vertical-align:1px;letter-spacing:0}
+  .palace .bd{font-size:9px;color:#9FE8C4;border:1px solid rgba(120,220,180,.5);border-radius:3px;padding:0 3px;margin-left:4px;vertical-align:1px}
   .palace .tag{position:absolute;right:5px;top:5px;font-family:system-ui,sans-serif;font-size:9.5px;letter-spacing:.04em;padding:1px 5px;border-radius:3px;color:#FFF3EE;background:linear-gradient(135deg,#E07B5C,#C4574A);box-shadow:0 0 8px rgba(224,123,92,.35)}
   .palace .tag.lo{background:linear-gradient(135deg,#6C89B8,#4C6690);box-shadow:0 0 8px rgba(108,137,184,.3)}
   .wheel{position:absolute;left:25%;top:25%;width:50%;height:50%;z-index:4;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;
@@ -291,7 +296,7 @@
 </div>
 
 <nav class="tabs" id="tabs">
-  <button type="button" data-tab="dash" class="on"><i>✧</i>十二宫盘面</button>
+  <button type="button" data-tab="dash" class="on"><i>✧</i>十二宫命盘</button>
   <button type="button" data-tab="poster"><i>▦</i>五页海报</button>
   <button type="button" data-tab="method"><i>◈</i>计算依据</button>
 </nav>
@@ -878,16 +883,110 @@ function renderPages(D,B){
 /* =====================================================================
    6.5 十二宫盘面（主视图）
    ===================================================================== */
-const PALACE=[
-  ["福德",0],["田宅",1],["官禄",2],["交友",3],
-  ["父母",4],["迁移",5],["命宫",6],["疾厄",7],
-  ["兄弟",8],["夫妻",9],["子女",10],["财帛",11]
-];
-// 2027 年公历 1–12 月 15 日所处节气月建（按当月 15 日取，已与节气表核对）
-const BRANCH=["丑","寅","卯","辰","巳","午","未","申","酉","戌","亥","子"];
-let __D=null,__B=null,__sel=6;
+// ===== 紫微斗数排盘 =====
+// 安星方法与开源库 iztro（MIT）一致；农历数据为通行 lunarInfo 表（1900–2100，hk观测校准）。
+const ZW_GAN="甲乙丙丁戊己庚辛壬癸", ZW_ZHI="子丑寅卯辰巳午未申酉戌亥";
+const ZW_TIGER="丙戊庚壬甲丙戊庚壬甲";              // 五虎遁：年干→寅宫天干
+const ZW_MUT={甲:["廉贞","破军","武曲","太阳"],乙:["天机","天梁","紫微","太阴"],丙:["天同","天机","文昌","廉贞"],丁:["太阴","天同","天机","巨门"],戊:["贪狼","太阴","右弼","天机"],己:["武曲","贪狼","天梁","文曲"],庚:["太阳","武曲","太阴","天同"],辛:["巨门","太阳","文曲","文昌"],壬:["天梁","紫微","左辅","武曲"],癸:["破军","巨门","太阴","贪狼"]};
+const LUNAR_INFO=[0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,0x06566,0x0d4a0,0x0ea50,0x16a95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,0x06ca0,0x0b550,0x15355,0x04da0,0x0a5b0,0x14573,0x052b0,0x0a9a8,0x0e950,0x06aa0,0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b6a0,0x195a6,0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x05ac0,0x0ab60,0x096d5,0x092e0,0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,0x05aa0,0x076a3,0x096d0,0x04afb,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0,0x14b63,0x09370,0x049f8,0x04970,0x064b0,0x168a6,0x0ea50,0x06aa0,0x1a6c4,0x0aae0,0x092e0,0x0d2e3,0x0c960,0x0d557,0x0d4a0,0x0da50,0x05d55,0x056a0,0x0a6d0,0x055d4,0x052d0,0x0a9b8,0x0a950,0x0b4a0,0x0b6a6,0x0ad50,0x055a0,0x0aba4,0x0a5b0,0x052b0,0x0b273,0x06930,0x07337,0x06aa0,0x0ad50,0x14b55,0x04b60,0x0a570,0x054e4,0x0d160,0x0e968,0x0d520,0x0daa0,0x16aa6,0x056d0,0x04ae0,0x0a9d4,0x0a2d0,0x0d150,0x0f252,0x0d520,0x0db27,0x0b5a0,0x055d0,0x04db5,0x049b0,0x0a4b0,0x0d4b4,0x0aa50,0x0b559,0x06d20,0x0ad60,0x05766,0x09370,0x04970,0x06974,0x054b0,0x06a50,0x07a53,0x06aa0,0x1aaa7,0x0aad0,0x052e0,0x0cae5,0x0a960,0x0d4a0,0x1e4a4,0x0d950,0x05abb,0x056a0,0x0a6d0,0x151d6,0x052d0,0x0a8d0,0x1d155,0x0b2a0,0x0b550,0x06d52,0x055a0,0x1a5a7,0x0a5b0,0x052b0,0x0a975,0x068b0,0x07290,0x0baa4,0x06b50,0x02dbb,0x04b60,0x0a570,0x052e6,0x0d160,0x0e8b0,0x06d25,0x0da90,0x05b50,0x036d3,0x02ae0,0x0a3d7,0x0a2d0,0x0d150,0x0d556,0x0b520,0x0d690,0x155a4,0x055b0,0x02afa,0x045b0,0x0a2b0,0x0aab6,0x0a950,0x0b4a0,0x1b2a5,0x0ad50,0x055b0,0x02b73,0x04570,0x06377,0x052b0,0x06950,0x06d56,0x05aa0,0x0ab50,0x056d4,0x04ae0,0x0a570,0x06562,0x0d2a0,0x0eaa6,0x0d550,0x05aa0,0x0aea5,0x0a6d0,0x04ae0,0x0aab3,0x0a4d0,0x0d2b7,0x0b290,0x0b550,0x15556,0x02da0,0x095d0,0x145b4,0x049b0,0x0a4f9,0x064b0,0x06a90,0x0b696,0x06b50,0x02b60,0x09b64,0x09370,0x04970,0x06963,0x0e4a0,0x0eaa7,0x0da90,0x05b50,0x02ed5,0x02ae0,0x092e0,0x1c2d4,0x0c950,0x0d4d9,0x0b4a0,0x0b690,0x057a7,0x055b0,0x025d0,0x095b5,0x092b0,0x0a950,0x1c953,0x0b4a0,0x0b5a8,0x0ad50,0x055b0,0x12375,0x02570,0x052b0,0x1a2b4,0x06950,0x06cbb,0x05aa0,0x0ab50,0x14ad6,0x04ae0,0x0a570,0x054d5,0x0d260,0x0e950,0x07553,0x05aa0,0x0aba7,0x095d0,0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x0da55,0x0b540,0x0d6a0,0x0ada1,0x095b0,0x04b77,0x049b0,0x0a4b0,0x0b4b5,0x06a50,0x0ad40,0x1ab53,0x02b60,0x19568,0x09370,0x04970,0x06566,0x0e4a0,0x0ea50,0x16a94,0x05ad0,0x02b60,0x0aae2,0x092e0,0x0cad6,0x0c950,0x0d4a0,0x0dca5,0x0b650,0x056a0,0x0b5b3,0x025d0,0x093b7,0x092b0,0x0a950,0x0b556,0x074a0,0x0b550,0x05d54,0x04da0,0x0a5b0,0x06572,0x052b0,0x0aaa6,0x0e950,0x06aa0,0x1aaa5,0x0ab50,0x04b60,0x0aae3,0x0a570,0x052d7,0x0d260,0x0d950,0x16956,0x056a0,0x09ad0,0x145d4,0x04ad0,0x0a4fa,0x0a4d0,0x0d250,0x1d457,0x0b540,0x0b6a0,0x195a5,0x095b0,0x049b0,0x0a973,0x0a4b0,0x0b2b8,0x06a50,0x06d40,0x0b746,0x0ab60,0x09570,0x142f4,0x04970,0x064b0,0x074a3,0x0ea50,0x16c57,0x05ac0,0x0ab60,0x096d5,0x092e0,0x0c960,0x0d954,0x0d4a0,0x0daa8,0x0b550,0x056a0,0x1a9b6,0x025d0,0x092d0,0x0cab5,0x0a950,0x0b4a0,0x0f4a1,0x0b550,0x15557,0x04ba0,0x0a5b0,0x05575,0x052b0,0x0a930,0x07954,0x06aa0,0x0ada8,0x0ab50,0x04b60,0x0a6e6,0x0a570,0x05260,0x0ea65,0x0d920,0x0daa0,0x156a2,0x096d0,0x04bd7,0x04ad0,0x0a4d0,0x0d4b5,0x0d250,0x0d520,0x1d544,0x0b5a0,0x056ea,0x095b0,0x049b0,0x0a576,0x0a4b0,0x0b250,0x0ba54,0x06d20,0x0ada0,0x06b62,0x09370,0x04af6,0x04970,0x064b0,0x06ca5,0x0ea50,0x06b20,0x0bac3,0x0ab60,0x093d8,0x092e0,0x0c960,0x0d556,0x0d4a0,0x0da50,0x05d55,0x056a0,0x0aad0,0x065d2,0x052d0,0x1a8b7,0x0a950,0x0b4a0,0x1b2a5,0x0ad50,0x055a0,0x0aba3,0x0a5b0,0x15278,0x05270,0x06930,0x07536,0x06aa0,0x0ad50,0x14b54,0x04b60,0x0a570,0x144e3,0x0d260,0x1e867,0x0d520,0x0da90,0x06ea5,0x056d0,0x04ae0,0x0a9d4,0x0a4d0,0x0d2b8,0x0d250,0x0d520,0x0db27,0x0b5a0,0x056d0,0x04db5,0x049b0,0x0a4b0,0x1c4b3,0x0aa50,0x0b558,0x06d20,0x0ad60,0x15365,0x05370,0x04970,0x06974,0x064b0,0x06aa8,0x0ea50,0x06aa0,0x1aaa6,0x0aad0,0x052e0,0x0cae5,0x0c960,0x0d4a0,0x0f4a3,0x0d950,0x05b57,0x056a0,0x0a6d0,0x055d5,0x052d0,0x0a950,0x0d954,0x0b4a0,0x0b56a,0x0ad50,0x055a0,0x0a7a6,0x0a5b0,0x052b0,0x0a975,0x06930,0x07290,0x1aa93,0x06d50,0x12d57,0x04b60,0x0a570,0x052e5,0x0d160,0x0e8b0,0x16524,0x0da90,0x06b6a,0x056d0,0x02ae0,0x0a5d6,0x0a2d0,0x0d150,0x1d155,0x0b520,0x0da90,0x075a2,0x055b0,0x02bb7,0x045b0,0x0a2b0,0x0b2b5,0x0a950,0x0b520,0x0bd24,0x0ad50,0x055b0,0x05371,0x04570,0x16176,0x052b0,0x06950,0x16955,0x05aa0,0x0ab50,0x14ad3,0x04ae0,0x1a4e7,0x0a560,0x0d4a0,0x0eaa6,0x0d950,0x05aa0,0x1a6a4,0x0a6d0,0x04ae0,0x0cab1,0x0a8d0,0x0d4b7,0x0b290,0x0b550,0x15555,0x035a0,0x095d0,0x055b3,0x049b0,0x0a977,0x068b0,0x06a90,0x0b696,0x06b50,0x02da0,0x09b64,0x09570,0x051e8,0x0d160,0x0e4a0,0x0eaa7,0x0da90,0x05b50,0x02ed5,0x02ae0,0x092e0,0x0d2d4,0x0c950,0x0d557,0x0b4a0,0x0b690,0x15996,0x055b0,0x029d0,0x095b4,0x0a2b0,0x1a939,0x0a950,0x0b4a0,0x0b6a6,0x0ad50,0x055a0,0x0ab74,0x02570,0x052b0,0x0b2b3,0x06950,0x06d57,0x05aa0,0x0ab50,0x056d5,0x04ae0,0x0a570,0x05554,0x0d260,0x0e96a,0x0d550,0x05aa0,0x1aaa7,0x096d0,0x04ae0,0x1a1b5,0x0a4d0,0x0d250,0x1d253,0x0b540,0x1d658,0x02da0,0x095b0,0x14976,0x049b0,0x0a4b0,0x0b4b4,0x06a50,0x0b55b,0x06b50,0x02b60,0x09766,0x09370,0x04970,0x16165,0x0e4a0,0x0ea50,0x07a93,0x05ac0,0x0abd8,0x02ae0,0x092e0,0x0cad6,0x0c950,0x0d4a0,0x0dca5,0x0b650,0x056a0,0x0d5b1,0x025d0,0x093b7,0x092b0,0x0a950,0x1d155,0x074a0,0x0b550,0x14d53,0x055a0,0x1a568,0x0a570,0x052b0,0x0aaa6,0x0e950,0x06ca0,0x1aaa4,0x0ab50,0x04b60,0x18ae2,0x0a570,0x052d7,0x0d260,0x0e920,0x0ed55,0x05aa0,0x09ad0,0x056d3,0x04ad0,0x0a5b7,0x0a4d0,0x0d250,0x0da56,0x0b540,0x0d6a0,0x09da4,0x095b0,0x04ab0,0x0a973,0x0a4b0,0x0b2b7,0x06a50,0x06d40,0x1b345,0x0ab60,0x095b0,0x05373,0x04970,0x06567,0x0d4a0,0x0ea50,0x06e56,0x05ac0,0x0ab60,0x096d4,0x092e0,0x0c960,0x0e953,0x0d4a0,0x0daa7,0x0b550,0x056a0,0x0ada5,0x0a5d0,0x092d0,0x0d2b3,0x0a950,0x1b458,0x074a0,0x0b550,0x15556,0x04da0,0x0a5b0,0x05574,0x052b0,0x0a930,0x16933,0x06aa0,0x1aca7,0x0ab50,0x04b60,0x1a2e5,0x0a560,0x0d260,0x1e264,0x0d920,0x0dac9,0x0d6a0,0x09ad0,0x149d6,0x04ad0,0x0a4d0,0x0d4b5,0x0d250,0x0d53b,0x0b540,0x0b6a0,0x057a7,0x095b0,0x049b0,0x1a175,0x0a4b0,0x0b250,0x0ba54,0x06d20,0x0adc9,0x0ab60,0x09570,0x04af6,0x04970,0x064b0,0x06ca5,0x0ea50,0x06d20,0x19aa2,0x0ab50,0x152d7,0x092e0,0x0c960,0x0d556,0x0d4a0,0x0da50,0x15554,0x056a0,0x1aaa8,0x0a5d0,0x052d0,0x0aab6,0x0a950,0x0b4a0,0x1b4a5,0x0b550,0x055a0,0x0aba3,0x0a5b0,0x05377,0x05270,0x06930,0x07536,0x06aa0,0x0ad50,0x05b53,0x04b60,0x0a5e8,0x0a4e0,0x0d260,0x0ea66,0x0d520,0x0da90,0x06ea5,0x056d0,0x04ae0,0x0aad3,0x0a4d0,0x0d2b7,0x0d250,0x0d520,0x1d926,0x0b6a0,0x056d0,0x055b3,0x049b0,0x1a478,0x0a4b0,0x0aa50,0x0b656,0x06d20,0x0ad60,0x05b64,0x05370,0x04970,0x06973,0x064b0,0x06aa7,0x0ea50,0x06b20,0x0aea6,0x0ab50,0x05360,0x1c2e4,0x0c960,0x0d4d9,0x0d4a0,0x0da50,0x05b57,0x056a0,0x0a6d0,0x055d5,0x052d0,0x0a950,0x1c953,0x0b490,0x0b5a8,0x0ad50,0x055a0,0x1a3a5,0x0a5b0,0x052b0,0x1a174,0x06930,0x072b9,0x06a90,0x06d50,0x02f56,0x04b60,0x0a570,0x054e5,0x0d160,0x0e920,0x0f523,0x0da90,0x06ba8,0x056d0,0x02ae0,0x0a5d6,0x0a4d0,0x0d150,0x0d955,0x0d520,0x0daa9,0x0b590,0x056b0,0x02bb7,0x049b0,0x0a2b0,0x0b2b5,0x0aa50,0x0b520,0x1ad23,0x0ad50,0x15567,0x05370,0x04970,0x06576,0x054b0,0x06a50,0x07954,0x06aa0,0x0ab6a,0x0aad0,0x05360,0x0a6e6,0x0a960,0x0d4a0,0x0eca5,0x0d950,0x05aa0,0x0b6a3,0x0a6d0,0x04bd7,0x04ab0,0x0a8d0,0x0d4b6,0x0b290,0x0b540,0x0dd54,0x055a0,0x095ea,0x095b0,0x052b0,0x0a976,0x068b0,0x07290,0x1b295,0x06d50,0x02da0,0x18b63,0x09570,0x150e7,0x0d160,0x0e8a0,0x1e8a6,0x0da90,0x05b50,0x126d4,0x02ae0,0x092fb,0x0a2d0,0x0d150,0x0d557,0x0b4a0,0x0da90,0x05d95,0x055b0,0x02ad0,0x185b3,0x0a2b0,0x0a9b8,0x0a950,0x0b4a0,0x1b4a6,0x0ad50,0x055a0,0x0ab64,0x0a570,0x052f9,0x052b0,0x06950,0x06d57,0x05aa0,0x0ab50,0x152d5,0x04ae0,0x0a570,0x05554,0x0d260,0x0e9a8,0x0d950,0x05aa0,0x1aaa6,0x096d0,0x04ad0,0x0aab4,0x0a4d0,0x0d2b8,0x0b250,0x0b540,0x0d757,0x02da0,0x095b0,0x04db5,0x049b0,0x0a4b0,0x0b4b4,0x06a50,0x0b598,0x06d50,0x02d60,0x09766,0x09370,0x04970,0x06964,0x0e4a0,0x0ea6a,0x0da50,0x05b40,0x1aad7,0x02ae0,0x092e0,0x0cad5,0x0c950,0x0d4a0,0x1d4a3,0x0b650,0x15658,0x055b0,0x029d0,0x191b6,0x092b0,0x0a950,0x0d954,0x0b4a0,0x0b56a,0x0ad50,0x055a0,0x0a766,0x0a570,0x052b0,0x0aaa5,0x0e950,0x06ca0,0x0baa3,0x0ab50,0x04bd8,0x04ae0,0x0a570,0x150d6];
+function lYearDays(y){let s=348;for(let i=0x8000;i>0x8;i>>=1)s+=(LUNAR_INFO[y-1900]&i)?1:0;return s+zwLeapDays(y)}
+function zwLeapMonth(y){return LUNAR_INFO[y-1900]&0xf}
+function zwLeapDays(y){return zwLeapMonth(y)?((LUNAR_INFO[y-1900]&0x10000)?30:29):0}
+function zwMonthDays(y,m){return (LUNAR_INFO[y-1900]&(0x10000>>m))?30:29}
+function solar2lunar(y,m,d){
+  let offset=(Date.UTC(y,m-1,d)-Date.UTC(1900,0,31))/86400000, i=1900,temp=0;
+  for(i=1900;i<2101&&offset>0;i++){temp=lYearDays(i);offset-=temp}
+  if(offset<0){offset+=temp;i--}
+  const year=i,leap=zwLeapMonth(i);let isLeap=false;
+  for(i=1;i<13&&offset>0;i++){
+    if(leap>0&&i===leap+1&&!isLeap){--i;isLeap=true;temp=zwLeapDays(year)}
+    else temp=zwMonthDays(year,i);
+    if(isLeap&&i===leap+1)isLeap=false;
+    offset-=temp;
+  }
+  if(offset===0&&leap>0&&i===leap+1){if(isLeap)isLeap=false;else{isLeap=true;--i}}
+  if(offset<0){offset+=temp;--i}
+  return {lunarYear:year,lunarMonth:i,lunarDay:offset+1,isLeap};
+}
+const ZW_CN1="一二三四五六七八九十",ZW_CN2=["初","十","廿","卅"],ZW_CN3="正二三四五六七八九十冬腊";
+function cnDay(d){return d===10?"初十":(d===20?"二十":(d===30?"三十":ZW_CN2[Math.floor(d/10)]+ZW_CN1[d%10-1]))}
+function ziweiChart(B,sex){
+  const fi=(x,m=12)=>((x%m)+m)%m;
+  // 时辰：真太阳时定时支；晚子时（23 点后）按次日早子时（与通行排盘一致）
+  const hour=B.hasTime?+B.tst.slice(0,2):12;
+  const nextDay=B.hasTime&&hour>=23;
+  const nd=nextDay?new Date(Date.UTC(B.y,B.m-1,B.d+1)):new Date(Date.UTC(B.y,B.m-1,B.d));
+  const L=solar2lunar(nd.getUTCFullYear(),nd.getUTCMonth()+1,nd.getUTCDate());
+  const yGanIdx=fi(L.lunarYear-4,10);
+  const hourIdx=nextDay?0:Math.floor(((hour===0?24:hour)+1)/2)%12;
+  const monthIdx=fi(L.lunarMonth-1+((L.isLeap&&L.lunarDay>15)?1:0));   // 寅=0，闰月十五前归上月
+  const soulIdx=fi(monthIdx-hourIdx), bodyIdx=fi(monthIdx+hourIdx);
+  const tigerStart=ZW_GAN.indexOf(ZW_TIGER[yGanIdx]);                  // 寅宫天干（五虎遁）
+  // 五行局：命宫干支纳音
+  const sGan=fi(tigerStart+soulIdx,10), sZhi=fi(soulIdx+2,12);
+  const ganNum=Math.floor(sGan/2)+1, zhiNum=Math.floor(fi(sZhi,6)/2)+1;
+  let ns=ganNum+zhiNum; while(ns>5)ns-=5;
+  const FIVE=[{n:"木三局",v:3},{n:"金四局",v:4},{n:"水二局",v:2},{n:"火六局",v:6},{n:"土五局",v:5}][ns-1];
+  // 起紫微（局数除日数，商数宫前走；余数逐次补齐，按补数次奇偶顺逆回）
+  let off=0,q;
+  do{off++;q=Math.floor((L.lunarDay+off)/FIVE.v)}while((L.lunarDay+off)%FIVE.v!==0);
+  let zwIdx=fi(q-1);
+  zwIdx=off%2===0?fi(zwIdx+off):fi(zwIdx-off);
+  const tfIdx=fi(12-zwIdx);
+  // 十四主星
+  const ZW_GROUP=[["紫微",0],["天机",1],null,["太阳",3],["武曲",4],["天同",5],null,null,["廉贞",8]];
+  const TF_GROUP=[["天府",0],["太阴",1],["贪狼",2],["巨门",3],["天相",4],["天梁",5],["七杀",6],null,null,null,["破军",10]];
+  const majors=Array.from({length:12},()=>[]);
+  ZW_GROUP.forEach(g=>{if(g)majors[fi(zwIdx-g[1])].push(g[0])});
+  TF_GROUP.forEach(g=>{if(g)majors[fi(tfIdx+g[1])].push(g[0])});
+  // 四化（年干）
+  const mutMap={};ZW_MUT[ZW_GAN[yGanIdx]].forEach((st,i)=>{if(!(st in mutMap))mutMap[st]=["禄","权","科","忌"][i]});
+  // 十四辅星（左辅右弼按月、昌曲空劫按时、魁钺禄存羊陀马火铃按年干支+时）
+  const minors=Array.from({length:12},()=>[]);
+  const addM=(i,n)=>minors[i].push({n,mut:mutMap[n]||null});
+  const lm=monthIdx+1;
+  addM(fi(2+lm-1),"左辅"); addM(fi(8-(lm-1)),"右弼");
+  addM(fi(8-hourIdx),"文昌"); addM(fi(2+hourIdx),"文曲");
+  const KY=[[11,7],[10,6],[9,7],[9,7],[11,7],[10,6],[11,7],[4,0],[1,3],[1,3]];
+  addM(KY[yGanIdx][0],"天魁"); addM(KY[yGanIdx][1],"天钺");
+  const LU=[0,1,3,4,3,4,6,7,9,10];
+  const luIdx=LU[yGanIdx];
+  addM(luIdx,"禄存"); addM(fi(luIdx+1),"擎羊"); addM(fi(luIdx-1),"陀罗");
+  const yearZhi=ZW_ZHI[fi(L.lunarYear-4,12)];
+  const MA={寅:6,午:6,戌:6,申:0,子:0,辰:0,巳:9,酉:9,丑:9,亥:3,卯:3,未:3};
+  addM(MA[yearZhi],"天马");
+  const HL={寅:[11,1],午:[11,1],戌:[11,1],申:[0,8],子:[0,8],辰:[0,8],巳:[1,8],酉:[1,8],丑:[1,8],亥:[7,8],卯:[7,8],未:[7,8]};
+  addM(fi(HL[yearZhi][0]+hourIdx),"火星"); addM(fi(HL[yearZhi][1]+hourIdx),"铃星");
+  addM(fi(9-hourIdx),"地空"); addM(fi(9+hourIdx),"地劫");
+  // 组装十二宫（宫位索引寅=0）
+  const NAMES=["命宫","父母","福德","田宅","官禄","交友","迁移","疾厄","财帛","子女","夫妻","兄弟"];
+  const palaces=[];
+  for(let i=0;i<12;i++){
+    palaces.push({idx:i,zhi:ZW_ZHI[fi(i+2,12)],gan:ZW_GAN[fi(tigerStart+i,10)],
+      name:NAMES[fi(i-soulIdx)],majors:majors[i].map(s=>({n:s,mut:mutMap[s]})),
+      minors:minors[i].slice(),isBody:bodyIdx===i,isSoul:soulIdx===i});
+  }
+  const byZhi={},byGrid=[];
+  const GRID=["巳","午","未","申","辰","酉","卯","戌","寅","丑","子","亥"];
+  palaces.forEach(p=>{byZhi[p.zhi]=p;byGrid[GRID.indexOf(p.zhi)]=p});
+  const SOUL={子:"贪狼",丑:"巨门",寅:"禄存",卯:"文曲",辰:"廉贞",巳:"武曲",午:"破军",未:"武曲",申:"廉贞",酉:"文曲",戌:"禄存",亥:"巨门"};
+  const BODY={子:"火星",丑:"天相",寅:"天梁",卯:"天同",辰:"文昌",巳:"天机",午:"火星",未:"天相",申:"天梁",酉:"天同",戌:"文昌",亥:"天机"};
+  return {
+    L, yGan:ZW_GAN[yGanIdx], yearGZL:ZW_GAN[yGanIdx]+yearZhi, yearZhi,
+    lunarCn:ZW_CN3[L.lunarMonth-1]+"月"+cnDay(L.lunarDay),
+    hourCn:ZW_ZHI[hourIdx], nextDay, hourIdx,
+    soulIdx,bodyIdx, five:FIVE, zwIdx,tfIdx,
+    soulStar:SOUL[ZW_ZHI[fi(soulIdx+2,12)]], bodyStar:BODY[yearZhi],
+    palaces, byZhi, byGrid, GRID,
+    soulPalace:palaces[fi(soulIdx,12)], bodyPalace:palaces[fi(bodyIdx,12)]
+  };
+}
+const MAJOR_MEAN={紫微:"像帝王星，天生有领导欲与担当，宜走大气、稳妥的路线。",天机:"聪明善谋、反应快，适合策划、技术与研究类的事。",太阳:"热情大方、爱付出，像太阳一样照亮别人，利公职、传播与外向事务。",武曲:"刚毅务实、执行力强，是财星也是行动派，说干就干。",天同:"福气星，温和随性、知足常乐，运来得较晚但走得稳。",廉贞:"能干又讲究原则，做事有手腕，感情与事业都带几分桃花色彩。",天府:"库星，稳重能守、善于积累，适合管理、理财与守成。",太阴:"温柔细腻、顾家，财禄偏稳定收入，利文教、服务与幕后。",贪狼:"多才多艺、欲望与好奇心并存，社交强，人生变化多。",巨门:"口才与质疑并存，靠嘴与专业吃饭，也容易招是非。",天相:"印星，正直爱帮忙，适合辅佐、协调与专业职务。",天梁:"荫星，老成持重、爱照顾人，有逢凶化吉的能力。",七杀:"冲劲与变革，人生起伏大，宜专业技术或开疆拓土。",破军:"先破后立，敢闯敢舍，在变动中求新局。"};
+const MINOR_MEAN={左辅:"得平辈助力，贵人多从身边来。",右弼:"得辅助之力，做事有人帮衬。",文昌:"利考试、文书与名声，思路清秀。",文曲:"有才艺与口才，桃花随才华而来。",天魁:"得长辈提携，阳性贵人。",天钺:"得暗中和女性贵人相助。",禄存:"主财禄安稳，守得住。",天马:"主奔波迁移，动中生财。",擎羊:"有冲劲也带刑伤，宜刀口与专业。",陀罗:"做事多磨、易拖延，但耐力强。",火星:"性子急、突发力强。",铃星:"心思深、爆发来得突然。",地空:"想法天马行空，财缘偏虚。",地劫:"敢想敢做，钱财难聚，宜技艺。"};
+const PALACE_MEAN={命宫:"先天的性格底色与一生格局的总门户。",父母:"与父母长辈的缘分、庇荫与教养背景。",福德:"精神生活、福气深浅与兴趣享受。",田宅:"家庭、不动产与居住环境的运。",官禄:"事业与工作成就的方式与高度。",交友:"朋友、部属与人脉往来的质量。",迁移:"外出、远行与外部世界带来的机遇。",疾厄:"健康底子与身心状态。",财帛:"财运来源与用钱的态度。",子女:"子女缘分、生育与晚辈运，也看桃花。",夫妻:"婚姻感情与亲密关系的模样。",兄弟:"兄弟姊妹与平辈的关系，也看合作。"};
+let __D=null,__B=null,__ZW=null,__sel=6;
 
-function wheelSVG(months){
+function wheelSVG(){
   const cx=150,cy=150;
   let s=`<svg viewBox="0 0 300 300" aria-hidden="true">`;
   [140,124,96,70].forEach((r,i)=>s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(127,227,247,${[.28,.16,.22,.14][i]})" stroke-width="${i===0?1.4:1}" ${i===0?'stroke-dasharray="3 5"':''}/>`);
@@ -895,26 +994,16 @@ function wheelSVG(months){
     const a=i*Math.PI/30, r1=i%5===0?130:135, r2=140;
     s+=`<line x1="${(cx+Math.cos(a)*r1).toFixed(1)}" y1="${(cy+Math.sin(a)*r1).toFixed(1)}" x2="${(cx+Math.cos(a)*r2).toFixed(1)}" y2="${(cy+Math.sin(a)*r2).toFixed(1)}" stroke="rgba(127,227,247,${i%5===0?.55:.22})" stroke-width="1"/>`;
   }
-  const pts=months.map((v,i)=>{
-    const a=-Math.PI/2+i*Math.PI/6, r=52+(v-60)/40*62;
-    return [cx+Math.cos(a)*r,cy+Math.sin(a)*r];
-  });
-  pts.forEach(([x,y],i)=>{
-    s+=`<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(127,227,247,.12)" stroke-width="1"/>`;
-  });
-  s+=`<polygon points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(",")).join(" ")}" fill="rgba(127,227,247,.14)" stroke="rgba(214,246,255,.88)" stroke-width="2"/>`;
-  [[0,4],[2,8],[6,10]].forEach(([a,b])=>{
-    s+=`<line x1="${pts[a][0].toFixed(1)}" y1="${pts[a][1].toFixed(1)}" x2="${pts[b][0].toFixed(1)}" y2="${pts[b][1].toFixed(1)}" stroke="rgba(214,246,255,.34)" stroke-width="1.1"/>`;
-  });
-  pts.forEach(([x,y],i)=>{
-    s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="none" stroke="rgba(214,246,255,.45)" stroke-width="1"/>`;
-    s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i===6?4.8:3.6}" fill="${i===6?'#7FE3F7':'#EAFBFF'}" opacity=".96"/>`;
-  });
+  for(let i=0;i<12;i++){        // 十二宫方位装饰星点
+    const a=-Math.PI/2+i*Math.PI/6, r=110;
+    const x=cx+Math.cos(a)*r, y=cy+Math.sin(a)*r;
+    s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i%3===0?3.4:2.2}" fill="#EAFBFF" opacity=".8"/>`;
+  }
   return s+`</svg>`;
 }
 
-// 十二宫格之间的交叉连线 + 宫格边缘光点（纯装饰，不对应紫微星曜关系）
-function linkLayerSVG(D,sel){
+// 十二宫格之间的交叉连线 + 宫格边缘光点（纯装饰，不对应星曜关系）
+function linkLayerSVG(sel){
   const POS=[[125,125],[375,125],[625,125],[875,125],
              [125,375],[875,375],[125,625],[875,625],
              [125,875],[375,875],[625,875],[875,875]];
@@ -930,42 +1019,40 @@ function linkLayerSVG(D,sel){
     const [x1,y1]=edge(a,b),[x2,y2]=edge(b,a);
     const hot=(a===sel||b===sel);
     s+=`<g data-a="${a}" data-b="${b}" class="${hot?"hot":""}">
-      <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`;
-    [ [a,x1,y1],[b,x2,y2] ].forEach(([m,x,y])=>{
-      const hi=D.bestIdx.includes(m);
-      s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${hi?5.4:4}"/>`;
-      if(hi||hot) s+=`<circle class="halo" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10"/>`;
-    });
+      <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>
+      <circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="${hot?5.4:4}"/>
+      <circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="${hot?5.4:4}"/>`;
+    if(hot) s+=`<circle class="halo" cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="10"/><circle class="halo" cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="10"/>`;
     s+=`</g>`;
   });
   return s+`</svg>`;
 }
 
-function dashReadout(D,B,m){
-  const [pn]=PALACE.find(p=>p[1]===m);
-  const v=D.months[m], hi=D.bestIdx.includes(m), lo=D.worstIdx.includes(m);
-  const hk=Object.entries(D.heat).map(([k,arr])=>`${esc(k)} <b>${arr[m]}</b>`).join("　");
-  const avg=Math.round(D.months.reduce((a,b)=>a+b,0)/12);
-  const dv=v-avg;
-  const one=hi?"这是全年最适合发力的月份之一。":(lo?"这是全年最需要收手的月份之一。":"节奏平稳，适合按部就班推进。");
-  const rel=dv>0?`高于全年月均 ${dv} 分`:(dv<0?`低于全年月均 ${-dv} 分`:"与全年月均持平");
-  const body=`<p>${esc(D.notes[m])}。${one}</p>
-    <p>本月 <b>${v} 分</b>，${rel}（全年月均 ${avg} 分）。</p>
-    <p class="gi" style="color:#E5C48A;margin:14px 0 4px;font-weight:600">本月四维</p>
-    <p>${hk}</p>`;
-  const more=`真太阳时：${B.hasTime?esc(B.tst):"时辰不详，按正午 12:00 估算"}<br>
-    四柱：${esc(B.yearGZ)}年 · ${esc(B.monthGZ)}月 · ${esc(B.dayGZ)}日${B.hourGZ?" · "+esc(B.hourGZ)+"时":""}<br>
-    星座：${esc(B.sign)}　生命灵数：${B.lifePath}　九星本命星：${esc(B.kyuseiName)}`;
-  return {pn,v,hi,lo,body,more};
+function dashReadout(m){
+  const ZW=__ZW, p=ZW.byGrid[m];
+  let body=`<p>${PALACE_MEAN[p.name]||""}</p>`;
+  if(p.majors.length){
+    body+=`<p>本宫主星：<b>${p.majors.map(s=>s.n+(s.mut?"（化"+s.mut+"）":"")).join("、")}</b>。</p>`;
+    body+=`<p>${p.majors.map(s=>MAJOR_MEAN[s.n]).join("")}</p>`;
+  }else{
+    const opp=ZW.palaces[(p.idx+6)%12];
+    body+=`<p>本宫无主星，参看对宫「${opp.name}」：<b>${opp.majors.map(s=>s.n).join("、")||"亦无主星"}</b>。</p>`;
+  }
+  if(p.minors.length) body+=`<p>同宫辅星：${p.minors.map(s=>s.n+(s.mut?"（化"+s.mut+"）":"")).join("、")}。</p>`;
+  if(p.isBody) body+=`<p><b>身宫在此</b>：这是后天着重经营、中年以后愈来愈明显的领域。</p>`;
+  const stars=[...p.majors.map(s=>`<b>${s.n}</b>${s.mut?"（化"+s.mut+"）":""}：${MAJOR_MEAN[s.n]}`),
+    ...p.minors.map(s=>`<b>${s.n}</b>${s.mut?"（化"+s.mut+"）":""}：${MINOR_MEAN[s.n]||"辅助星曜。"}`)];
+  const more=(stars.length?("逐星解释：<br>"+stars.join("<br>")):"本宫空宫，逐星解释借对宫参看。");
+  return {p,body,more};
 }
 
 function selectPalace(m){
   __sel=m;
   document.querySelectorAll(".palace").forEach(el=>el.classList.toggle("on",+el.dataset.m===m));
   document.querySelectorAll(".link-layer g[data-a]").forEach(el=>el.classList.toggle("hot",+el.dataset.a===m||+el.dataset.b===m));
-  const R=dashReadout(__D,__B,m);
-  $("rTitle").textContent=R.pn;
-  $("rMeta").textContent=`${BRANCH[m]}月 · ${m+1} 月节奏 · ${R.v} 分${R.hi?" · 高光月":(R.lo?" · 谨慎月":"")}`;
+  const R=dashReadout(m);
+  $("rTitle").textContent=R.p.name;
+  $("rMeta").textContent=`${R.p.gan}${R.p.zhi}宫${R.p.isBody?" · 身宫":""} · ${R.p.majors.length?R.p.majors.map(s=>s.n).join("、"):"空宫，借对宫参看"}`;
   $("rBody").innerHTML=R.body;
   $("rMore").innerHTML=R.more;
   $("rMore").classList.remove("open");
@@ -974,14 +1061,17 @@ function selectPalace(m){
 
 function renderDash(D,B){
   __D=D; __B=B;
+  const ZW=ziweiChart(B,D.sex);
+  __ZW=ZW;
+  const soulGrid=ZW.GRID.indexOf(ZW.soulPalace.zhi);
   const P=m=>{
-    const [n]=PALACE[m];
-    const v=D.months[m], hi=D.bestIdx.includes(m), lo=D.worstIdx.includes(m);
-    return `<div class="palace ${m===6?"on":""}" data-m="${m}" role="button" tabindex="0">
-      <div class="pn">${n}</div>
-      <div class="pv"><b>${v}</b> 分</div>
-      <div class="pg">${BRANCH[m]}月 · ${m+1}月</div>
-      ${hi?'<span class="tag">高光</span>':(lo?'<span class="tag lo">谨慎</span>':'')}
+    const p=ZW.byGrid[m];
+    const stars=p.majors.map(s=>`<span class="ms">${s.n}${s.mut?`<i class="mt">${s.mut}</i>`:""}</span>`).join("")
+      +p.minors.map(s=>`<span class="mn">${s.n}${s.mut?`<i class="mt">${s.mut}</i>`:""}</span>`).join("");
+    return `<div class="palace ${m===soulGrid?"on":""}" data-m="${m}" role="button" tabindex="0">
+      <div class="pn">${p.name}</div>
+      <div class="pv">${stars}</div>
+      <div class="pg">${p.gan}${p.zhi}${p.isBody?' <span class="bd">身宫</span>':""}</div>
     </div>`;
   };
   const cells=[0,1,2,3,4].map(P).join("")
@@ -989,44 +1079,47 @@ function renderDash(D,B){
     +[5,6].map(P).join("")
     +'<div style="grid-column:span 2"></div>'
     +[7,8,9,10,11].map(P).join("");
-  const R=dashReadout(D,B,6);
-  const tst=B.hasTime?`${esc(B.tst)}（经度 ${B.lonCorr>=0?"+":""}${B.lonCorr} 分、均时差 ${B.eq>=0?"+":""}${B.eq} 分）`:"时辰不详，按正午 12:00 估算";
+  const R=dashReadout(soulGrid);
+  const tst=B.hasTime?`${esc(B.tst)}（经度 ${B.lonCorr>=0?"+":""}${B.lonCorr} 分、均时差 ${B.eq>=0?"+":""}${B.eq} 分）`:"时辰不详，按午时估算";
+  const mutDesc=ZW_MUT[ZW.yGan].map((s,i)=>s+"化"+["禄","权","科","忌"][i]).join("、");
   const wx=WXN.map((n,i)=>`${n} ${B.wx[i]}`).join("　");
   $("dash").innerHTML=`
   <div class="dash-head">
-    <div class="l">十二宫盘面</div>
-    <div class="r">宫名仅作版式标签（固定对应 1–12 月，非紫微斗数定宫）· 分数与月度提示由出生信息按固定规则生成，不是预测</div>
+    <div class="l">十二宫命盘</div>
+    <div class="r">按通行安星诀排盘（与开源紫微库同规则）· 农历年干支 · 真太阳时定时辰 · 命理民俗内容仅供参考</div>
   </div>
   <div class="dash-grid">
-    <div class="chart-area">${linkLayerSVG(D,6)}${cells}
-      <div class="wheel">${wheelSVG(D.months)}
-        <div class="wc"><div class="top">${D.year} · ${esc(D.owner)}</div>
-          <div class="big num">${D.score}<span style="font-size:14px;font-weight:400"> 分</span></div>
-          <div class="sub">${esc(B.shengxiao)}年 · ${esc(B.dMain)}命 · ${esc(B.sign)}</div>
-          <div class="sub2">${B.hasTime?esc(B.tst):"时辰不详"}</div></div>
+    <div class="chart-area">${linkLayerSVG(soulGrid)}${cells}
+      <div class="wheel">${wheelSVG()}
+        <div class="wc"><div class="top">${ZW.yearGZL}年 · ${ZW.lunarCn}${ZW.L.isLeap?"（闰）":""}</div>
+          <div class="big">${ZW.five.n}</div>
+          <div class="sub">${D.sex==="保密"?"":D.sex+" · "}${ZW.hourCn}时 · 命在${ZW.soulPalace.zhi}</div>
+          <div class="sub2">命主${ZW.soulStar} · 身主${ZW.bodyStar}</div></div>
       </div>
     </div>
     <aside class="readout">
       <div class="rh"><span>宫位解读</span><em>本命盘</em></div>
-      <h2 id="rTitle">${R.pn}</h2>
-      <div class="meta" id="rMeta">${BRANCH[6]}月 · 7 月节奏 · ${R.v} 分${R.hi?" · 高光月":(R.lo?" · 谨慎月":"")}</div>
+      <h2 id="rTitle">${R.p.name}</h2>
+      <div class="meta" id="rMeta">${R.p.gan}${R.p.zhi}宫 · ${R.p.majors.length?R.p.majors.map(s=>s.n).join("、"):"空宫，借对宫参看"}</div>
       <div class="body" id="rBody">${R.body}</div>
-      <button type="button" class="toggle" id="rToggle">▸ 展开逐项解释</button>
+      <button type="button" class="toggle" id="rToggle">▸ 展开逐星解释</button>
       <div class="more" id="rMore">${R.more}</div>
     </aside>
   </div>
   <section class="panel">
-    <h3>真太阳时与五行局</h3>
-    <p>出生（钟表时间）：<b>${B.y} 年 ${B.m} 月 ${B.d} 日${B.hasTime?" "+pad(B.h)+":"+pad(B.mi):"（时辰不详）"}${B.dst?"　夏令时已换算":""}</b>　·　出生地：<b>${esc(B.cityName)}</b>　·　真太阳时：<b>${tst}</b>。</p>
-    <p>年柱 <b>${esc(B.yearGZ)}</b>（立春为界）、月柱 <b>${esc(B.monthGZ)}</b>（节气为界）、日柱 <b>${esc(B.dayGZ)}</b>、时柱 <b>${B.hourGZ?esc(B.hourGZ):"未计"}</b>，日主 <b>${esc(B.dMain)}</b>。五行统计（${B.hasTime?"四柱八字":"年月日六字"}）：${wx}。十二宫名称为版式标签，月建按 2027 年各月 15 日所处节气标注（7 月为 ${BRANCH[6]} 月建），不计算紫微斗数星曜。</p>
-    <p>年度主字 <b>${esc(D.yearChar)}</b>：${esc(D.yearCharLine)}　｜　2027 年度综合 <b>${D.score} 分</b>（${esc(D.grade)}）：${esc(D.summary)}</p>
+    <h3>排盘依据</h3>
+    <p>公历生辰换算农历为 <b>${ZW.lunarCn}</b>${ZW.L.isLeap?"（闰月，十五日前归上月、之后归下月）":""}，农历年干支 <b>${ZW.yearGZL}</b>（以正月初一为界）；时辰按真太阳时 <b>${tst}</b> 定${ZW.nextDay?"，晚子时按次日早子时安命":""}。</p>
+    <p>「寅起正月、顺数生月、逆数生时」得命宫 <b>${ZW.soulPalace.gan}${ZW.soulPalace.zhi}</b>、身宫在 <b>${ZW.bodyPalace.gan}${ZW.bodyPalace.zhi}</b>；命宫纳音定 <b>${ZW.five.n}</b>，配合农历${ZW.L.lunarDay}日安紫微、天府，再布十四主星与辅佐煞曜；${ZW.yGan}年四化：<b>${mutDesc}</b>；命主 <b>${ZW.soulStar}</b>、身主 <b>${ZW.bodyStar}</b>。宫干由五虎遁而起。</p>
+    <p>安星规则与开源紫微斗数库 iztro 一致，已用标准命例逐宫核对（主星落宫、宫干、四化、五行局）。各派对空宫、星曜组合与大限流年的取用不一，本页只排本命盘、不作流年推断；<b>命理民俗内容仅供参考，不构成任何建议</b>。</p>
+    <p>八字参考：年柱 <b>${esc(B.yearGZ)}</b>（立春为界）、月柱 <b>${esc(B.monthGZ)}</b>、日柱 <b>${esc(B.dayGZ)}</b>${B.hourGZ?"、时柱 <b>"+esc(B.hourGZ)+"</b>":""}，日主 ${esc(B.dMain)}；五行统计：${wx}。</p>
+    <p>2027 年度参考 <b>${esc(D.yearChar)}</b>：${esc(D.yearCharLine)}　｜　年度综合 <b>${D.score} 分</b>（${esc(D.grade)}）：${esc(D.summary)}（分数为固定规则生成的趣味可视化，<b>不是预测</b>）</p>
     <div class="pchips">${D.keywords.map(k=>`<span>${esc(k)}</span>`).join("")}</div>
     <div class="ptwo">
       <div class="pbox g"><b>年度最大机会</b>${esc(D.opp)}</div>
       <div class="pbox r"><b>年度最大风险</b>${esc(D.risk)}</div>
     </div>
     <button type="button" class="toggle" id="pToggle">▸ 展开计算依据与说明</button>
-    <div class="more" id="pMore">节气时刻查 1899–2027 年预计算表（按太阳视黄经算出，并与专业历法库逐项核对，误差 ≤1 分钟），星座以中气为界；1986–1991 年中国夏令时已自动换算回东八区标准时；1949 年前中国时区不统一，本工具一律按东八区处理。23:00–01:00 子时出生按 23:00 换日一派。<br>盘面上的「分数 / 高光月 / 谨慎月 / 月度提示」<b>不是预测</b>：由「四柱＋星座＋灵数＋九星＋性别」拼成种子，用固定随机数算法生成，同一输入永远得到同一输出。可核对的只有历法与天文部分；十二宫名仅作版式标签，不代表紫微斗数排盘。</div>
+    <div class="more" id="pMore">农历部分：通行 lunarInfo 历表（1900–2100），本页输入限 1900–2026。紫微部分：安星诀与开源库 iztro（MIT）一致——命宫「寅起正月、顺数生月、逆数生时」，闰月以十五日分界；五行局由命宫干支纳音定；紫微位由局数与农历日数推得；紫微系逆行、天府系顺行布十四主星；左辅右弼按生月、文昌文曲按时辰、魁钺禄存羊陀天马按年干支、火铃按年支与时辰、空劫按时辰；四化按年干。晚子时（23:00 后）按次日早子时安命（通行做法，另有当日子时派）。时辰不详按午时估算，命宫身宫与星曜布局可能与实际有出入。<br>页面里的「年度分数 / 主字 / 机会与风险」<b>不是预测</b>：由出生信息按固定规则生成，同一输入永远同一输出；可核对的是历法与安星部分，命理解释属民俗文化，仅供参考。</div>
   </section>`;
 }
 
